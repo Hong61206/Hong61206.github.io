@@ -235,6 +235,50 @@ html.locked #gate{display:flex;position:fixed;inset:0;z-index:100;flex-direction
 #gate.shake form{animation:shake .35s;}
 @keyframes shake{25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
 
+/* ============ account & leaderboard ============ */
+.acct-btn{position:absolute;right:14px;top:14px;z-index:3;display:inline-flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.75);backdrop-filter:blur(6px);border:1px solid rgba(30,43,143,.18);color:var(--ink);
+  font-size:13.5px;font-weight:700;padding:7px 12px;border-radius:999px;max-width:46vw;}
+.acct-btn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.acct-btn svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;}
+.title-block{padding-top:22px;}
+#acct{position:fixed;inset:0;z-index:70;display:none;align-items:flex-end;justify-content:center;background:rgba(10,20,60,.45);}
+#acct.open{display:flex;}
+.sheet{background:var(--paper);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;
+  padding:18px 20px calc(var(--safe-b) + 22px);}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.sheet-head h3{font-family:var(--hand);font-weight:700;color:var(--ink);font-size:24px;}
+.sheet-head .x{width:40px;height:40px;border-radius:50%;font-size:22px;color:var(--mute);}
+.seg{display:flex;background:#E8EBF0;border-radius:10px;padding:3px;margin-bottom:14px;}
+.seg button{flex:1;padding:8px;border-radius:8px;font-size:14.5px;color:var(--mute);}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08);}
+.fld{display:block;margin-bottom:12px;}
+.fld span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px;}
+.fld input{width:100%;height:46px;border:1.5px solid var(--rule);border-radius:10px;padding:0 12px;font:inherit;font-size:16px;background:#fff;color:var(--text);outline:0;}
+.fld input:focus{border-color:var(--ink);}
+.primary{width:100%;height:48px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;font-size:15.5px;margin-top:4px;}
+.primary:disabled{opacity:.55;}
+.form-msg{min-height:20px;font-size:13.5px;margin-top:10px;color:var(--sung);}
+.form-msg.ok{color:#1F7A4D;}
+.note{font-size:12.5px;color:var(--mute);margin-top:12px;line-height:1.6;}
+.me-card{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin-bottom:14px;}
+.me-card .nm{font-family:var(--hand);font-weight:700;font-size:19px;color:var(--ink);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.me-card .tm{text-align:right;font-size:12px;color:var(--mute);}
+.me-card .tm b{display:block;font-size:18px;color:var(--text);font-variant-numeric:tabular-nums;}
+.board{list-style:none;padding:0;}
+.board li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px dashed var(--rule);font-size:15px;}
+.board li:last-child{border-bottom:0;}
+.board .rk{width:30px;text-align:center;font-family:var(--hand);font-weight:700;color:var(--ink-soft);font-size:17px;flex:none;}
+.board li:nth-child(1) .rk{color:#C9A227;font-size:21px;}
+.board li:nth-child(2) .rk{color:#8F98A6;font-size:20px;}
+.board li:nth-child(3) .rk{color:#B0703A;font-size:19px;}
+.board .who{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.board .hrs{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;}
+.board li.me{background:#EEF0FA;border-radius:10px;}
+.board li.me .who{font-weight:700;color:var(--ink);}
+.link-btn{color:var(--mute);font-size:13.5px;text-decoration:underline;text-underline-offset:3px;margin-top:16px;}
+.board-empty{color:var(--mute);font-size:14px;padding:18px 0;text-align:center;}
+
 @media (min-width:640px){
   .hero{max-width:640px;margin:0 auto;}
   .inlay{max-width:640px;margin:0 auto;}
@@ -248,6 +292,7 @@ html.locked #gate{display:flex;position:fixed;inset:0;z-index:100;flex-direction
   #mini,#player,#toast{transition:none;}
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 (function(){var ok=false;try{ok=localStorage.getItem("rb-pass")==="e5c645c9";}catch(e){}
 if(!ok)document.documentElement.classList.add("locked");})();
@@ -266,6 +311,7 @@ if(!ok)document.documentElement.classList.add("locked");})();
 </div>
 
 <section class="hero">
+  <button class="acct-btn" id="acctBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="acctLabel">登入・排行榜</span></button>
   <div class="disc" aria-hidden="true">
     <div class="label">
       <span class="l3">翻版自用</span>
@@ -342,6 +388,27 @@ if(!ok)document.documentElement.classList.add("locked");})();
   </div>
 </section>
 
+<div id="acct" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
+  <div class="sheet">
+    <div class="sheet-head"><h3 id="acctTitle">聽歌排行榜</h3><button class="x" id="acctClose" aria-label="關閉">×</button></div>
+    <div id="acctAuth">
+      <div class="seg"><button id="tabIn" class="on">登入</button><button id="tabUp">註冊</button></div>
+      <form id="authForm" autocomplete="on">
+        <label class="fld" id="nickFld" hidden><span>暱稱（排行榜上顯示，2 至 16 個字）</span><input id="fNick" maxlength="16" autocomplete="nickname"></label>
+        <label class="fld"><span>Email</span><input id="fEmail" type="email" autocomplete="email" required></label>
+        <label class="fld"><span>密碼（最少 6 個字）</span><input id="fPass" type="password" minlength="6" autocomplete="current-password" required></label>
+        <button class="primary" id="authGo" type="submit">登入</button>
+        <div class="form-msg" id="authMsg" role="alert"></div>
+      </form>
+      <p class="note">登入之後，你播歌嘅時間會計入排行榜。排行榜只顯示暱稱同收聽時數，Email 唔會公開。唔登入都可以照聽歌。</p>
+    </div>
+    <div id="acctBoard" hidden>
+      <div class="me-card"><span class="nm" id="meNick"></span><span class="tm">我的收聽時間<b id="meTime">0 分鐘</b></span></div>
+      <ol class="board" id="board"></ol>
+      <button class="link-btn" id="signOut">登出</button>
+    </div>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -696,6 +763,119 @@ $("shuffleAll").addEventListener("click", () => {
 const today = ALL[Math.floor(Date.now() / 86400000) % ALL.length];
 $("todayName").textContent = `《${today.name}》`;
 $("todayBtn").addEventListener("click", () => { startFrom(today.id, ALL); openPlayer(); });
+
+
+/* ---------- accounts & listening leaderboard (Supabase) ---------- */
+const SB_URL = "https://wslmzihjwozpwnnpvcze.supabase.co";
+const SB_KEY = "sb_publishable_XNshDy9mBH_sZkmX1epIBw_cFPov87F";
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+let me = null, myTotal = 0, pending = 0, lastTick = null, signUpMode = false;
+function fmtListen(s){
+  s = Math.floor(s || 0);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h ? `${h} 小時 ${m} 分` : `${m} 分鐘`;
+}
+function setMode(up){
+  signUpMode = up;
+  $("tabIn").classList.toggle("on", !up); $("tabUp").classList.toggle("on", up);
+  $("nickFld").hidden = !up; $("authGo").textContent = up ? "註冊並登入" : "登入";
+  $("fPass").autocomplete = up ? "new-password" : "current-password";
+  $("authMsg").textContent = "";
+}
+$("tabIn").addEventListener("click", e => { e.preventDefault(); setMode(false); });
+$("tabUp").addEventListener("click", e => { e.preventDefault(); setMode(true); });
+function openAcct(){ $("acct").classList.add("open"); if (me) loadBoard(); }
+function closeAcct(){ $("acct").classList.remove("open"); }
+$("acctBtn").addEventListener("click", openAcct);
+$("acctClose").addEventListener("click", closeAcct);
+$("acct").addEventListener("click", e => { if (e.target.id === "acct") closeAcct(); });
+function errText(e){
+  const m = (e && e.message || "").toLowerCase();
+  if (m.includes("invalid login")) return "Email 或密碼唔啱";
+  if (m.includes("already registered") || m.includes("already been registered")) return "呢個 Email 已經註冊咗，請直接登入";
+  if (m.includes("duplicate") || m.includes("profiles_nickname_key")) return "呢個暱稱已經有人用，換一個試吓";
+  if (m.includes("password")) return "密碼最少要 6 個字";
+  if (m.includes("rate limit")) return "太多人同時註冊，請等一陣再試";
+  if (m.includes("email not confirmed")) return "請先去 Email 撳確認連結再登入";
+  return "做唔到：" + (e && e.message || "請檢查網絡");
+}
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!sb) { $("authMsg").textContent = "連唔到排行榜服務，請檢查網絡"; return; }
+  const email = $("fEmail").value.trim(), pass = $("fPass").value, nick = $("fNick").value.trim();
+  if (signUpMode && (nick.length < 2 || nick.length > 16)) { $("authMsg").textContent = "暱稱要 2 至 16 個字"; return; }
+  $("authGo").disabled = true; $("authMsg").className = "form-msg"; $("authMsg").textContent = "處理緊…";
+  try {
+    if (signUpMode) {
+      const { data: taken } = await sb.rpc("nickname_taken", { p_nick: nick });
+      if (taken) throw { message: "duplicate" };
+      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { nickname: nick } } });
+      if (error) throw error;
+      if (!data.session) { $("authMsg").className = "form-msg ok"; $("authMsg").textContent = "已註冊。請去 Email 撳確認連結，之後返嚟登入。"; return; }
+    } else {
+      const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+      if (error) throw error;
+    }
+    $("authMsg").textContent = "";
+  } catch (er) { $("authMsg").textContent = errText(er); }
+  finally { $("authGo").disabled = false; }
+});
+$("signOut").addEventListener("click", async () => { await flushListen(); await sb.auth.signOut(); });
+async function ensureProfile(user){
+  const { data } = await sb.from("profiles").select("nickname,total_seconds").eq("id", user.id).maybeSingle();
+  if (data) return data;
+  const nick = (user.user_metadata && user.user_metadata.nickname) || ("聽眾" + user.id.slice(0, 4));
+  const { error } = await sb.from("profiles").insert({ id: user.id, nickname: nick });
+  if (error && !String(error.message).includes("duplicate key value violates unique constraint \"profiles_pkey\"")) {
+    await sb.from("profiles").insert({ id: user.id, nickname: nick + user.id.slice(0, 3) });
+  }
+  const r = await sb.from("profiles").select("nickname,total_seconds").eq("id", user.id).maybeSingle();
+  return r.data;
+}
+async function onSession(session){
+  if (!session) {
+    me = null; myTotal = 0; $("acctLabel").textContent = "登入・排行榜";
+    $("acctAuth").hidden = false; $("acctBoard").hidden = true; return;
+  }
+  const prof = await ensureProfile(session.user);
+  me = { id: session.user.id, nick: prof ? prof.nickname : "我" };
+  myTotal = prof ? prof.total_seconds : 0;
+  $("acctLabel").textContent = me.nick; $("meNick").textContent = me.nick; $("meTime").textContent = fmtListen(myTotal);
+  $("acctAuth").hidden = true; $("acctBoard").hidden = false;
+  if ($("acct").classList.contains("open")) loadBoard();
+}
+async function loadBoard(){
+  const { data, error } = await sb.from("profiles").select("id,nickname,total_seconds").order("total_seconds", { ascending: false }).limit(50);
+  if (error) { $("board").innerHTML = '<li class="board-empty">載入唔到排行榜，請稍後再試</li>'; return; }
+  $("board").innerHTML = data.length ? data.map((r, i) =>
+    `<li class="${me && r.id === me.id ? "me" : ""}"><span class="rk">${i + 1}</span><span class="who">${esc(r.nickname)}</span><span class="hrs">${fmtListen(r.total_seconds)}</span></li>`).join("")
+    : '<li class="board-empty">未有人上榜，聽首歌做第一名</li>';
+}
+// count real listening time: only while playing and logged in
+media.addEventListener("timeupdate", () => {
+  if (!me || media.paused) { lastTick = null; return; }
+  const now = performance.now();
+  if (lastTick !== null) { const d = (now - lastTick) / 1000; if (d > 0 && d < 5) pending += d; }
+  lastTick = now;
+  if (pending >= 30) flushListen();
+});
+media.addEventListener("pause", () => { lastTick = null; flushListen(); });
+let flushing = false;
+async function flushListen(){
+  if (!me || flushing || pending < 1) return;
+  flushing = true;
+  const add = Math.min(60, Math.round(pending)); pending -= add;
+  try {
+    const { data, error } = await sb.rpc("add_listen", { p_seconds: add });
+    if (!error && data !== null) { myTotal = data; $("meTime").textContent = fmtListen(myTotal); }
+  } catch (e) {}
+  flushing = false;
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushListen(); });
+if (sb) {
+  sb.auth.getSession().then(({ data }) => onSession(data.session));
+  sb.auth.onAuthStateChange((ev, session) => { if (ev !== "INITIAL_SESSION") setTimeout(() => onSession(session), 0); });
+} else { $("acctBtn").hidden = true; }
 
 /* ---------- toast ---------- */
 let tt;
