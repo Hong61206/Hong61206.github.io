@@ -1,27 +1,688 @@
-<html>
+<!DOCTYPE html>
+<html lang="zh-Hant">
 <head>
-<link rel="stylesheet" type="text/css" href="style1.css">
-<title>咸歌网</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#E3E6EA">
+<title>Richard Billyham 不文金曲全集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --silver:#E3E6EA;
+  --paper:#F7F8FA;
+  --ink:#1E2B8F;
+  --ink-soft:#6A72A3;
+  --text:#1A1D2A;
+  --mute:#6B7080;
+  --rule:#C9CED8;
+  --screen:#0A1A5E;
+  --sung:#FF2D78;
+  --hand:"LXGW WenKai TC","Kaiti TC","STKaiti","DFKai-SB",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --mini-h:68px;
+  --safe-b:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{background:var(--silver);overflow-x:hidden;}
+html,body{max-width:100%;}
+body{background:var(--silver);color:var(--text);font-family:var(--sans);line-height:1.5;
+  min-height:100vh;overflow-x:hidden;padding-bottom:calc(var(--mini-h) + var(--safe-b) + 24px);}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;}
+:focus-visible{outline:2.5px solid var(--sung);outline-offset:2px;border-radius:6px;}
+
+/* ============ hero: the CD-R ============ */
+.hero{position:relative;height:min(118vw,440px);overflow:hidden;overflow:clip;contain:paint;}
+.disc{
+  position:absolute;width:min(92vw,380px);aspect-ratio:1;right:max(-30vw,-120px);top:22px;border-radius:50%;
+  background:
+    radial-gradient(circle,transparent 0 21%,rgba(255,255,255,.55) 21% 21.6%,rgba(180,188,200,.35) 21.6% 33%,rgba(0,0,0,.08) 33% 33.4%,transparent 33.4%),
+    conic-gradient(from 200deg,#D4D9DF,#F4F6F8 12%,#CBD3DD 24%,#E9E2EE 36%,#F3F1DC 46%,#D8E6E1 56%,#D4D9DF 66%,#F2F4F6 80%,#D4D9DF);
+  -webkit-mask:radial-gradient(circle,transparent 0 7.2%,#000 7.5%);
+          mask:radial-gradient(circle,transparent 0 7.2%,#000 7.5%);
+  box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 18px 40px -18px rgba(20,30,70,.45);
+  animation:spin 2.2s linear infinite;animation-play-state:paused;
+}
+body.playing .disc{animation-play-state:running;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.disc .label{position:absolute;inset:0;font-family:var(--hand);color:var(--ink);}
+.disc .l1{position:absolute;left:14%;top:57%;font-size:min(7vw,27px);font-weight:700;transform:rotate(-9deg);letter-spacing:.02em;}
+.disc .l2{position:absolute;left:30%;top:73%;font-size:min(4.6vw,18px);transform:rotate(-5deg);}
+.disc .l3{position:absolute;left:40%;top:11%;font-size:min(4.2vw,16px);transform:rotate(14deg);opacity:.85;}
+.disc .scrib{position:absolute;left:16%;top:68%;width:34%;}
+
+.title-block{position:absolute;left:20px;top:28px;z-index:2;max-width:62vw;}
+.title-block h1{font-family:var(--hand);font-weight:700;color:var(--ink);font-size:clamp(38px,12.5vw,58px);
+  line-height:1.02;letter-spacing:-.01em;}
+.title-block p{margin-top:12px;font-size:14px;color:var(--mute);max-width:15em;line-height:1.6;}
+
+.hero-actions{position:absolute;left:20px;bottom:22px;right:20px;z-index:2;display:flex;flex-direction:column;gap:10px;align-items:flex-start;}
+.btn-shuffle{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;
+  padding:12px 20px;border-radius:999px;box-shadow:0 8px 18px -8px rgba(30,43,143,.7);}
+.btn-shuffle svg{fill:#fff;}
+.today{display:flex;align-items:baseline;gap:6px;font-size:14px;color:var(--text);text-align:left;max-width:100%;}
+.today b{font-family:var(--hand);font-weight:700;color:var(--ink);font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.today span{color:var(--mute);flex:none;}
+
+/* ============ inlay: search + tabs + tracklist ============ */
+.inlay{background:var(--paper);border-radius:22px 22px 0 0;min-height:60vh;position:relative;
+  box-shadow:0 -1px 0 rgba(255,255,255,.9),0 -12px 30px -20px rgba(20,30,70,.35);}
+.bar{position:sticky;top:0;z-index:20;background:var(--paper);border-radius:22px 22px 0 0;padding:16px 16px 0;}
+.search{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--rule);border-radius:12px;padding:0 12px;height:46px;}
+.search:focus-within{border-color:var(--ink);}
+.search svg{flex:none;fill:var(--mute);}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:16px;color:var(--text);}
+.search input::placeholder{color:#9AA0AE;}
+.search .clear{display:none;width:28px;height:28px;border-radius:50%;place-items:center;color:var(--mute);font-size:18px;}
+.search.has .clear{display:grid;}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0;padding:0 12px;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:none;padding:10px 10px 12px;font-size:15px;color:var(--mute);position:relative;white-space:nowrap;}
+.tab .n{font-size:11px;margin-left:3px;color:#9AA0AE;font-variant-numeric:tabular-nums;}
+.tab.on{color:var(--ink);font-weight:700;}
+.tab.on::after{content:"";position:absolute;left:8px;right:8px;bottom:5px;height:3px;border-radius:3px;background:var(--ink);
+  transform:rotate(-1.2deg);}
+.bar::after{content:"";display:block;height:1px;background:var(--rule);margin:0 -16px;}
+
+.list-head{display:flex;align-items:baseline;justify-content:space-between;padding:18px 20px 6px;}
+.list-head h2{font-family:var(--hand);font-weight:700;font-size:22px;color:var(--ink);}
+.list-head span{font-size:13px;color:var(--mute);}
+ol{list-style:none;padding:0 8px;}
+.row{display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px dashed var(--rule);cursor:pointer;border-radius:10px;}
+.row:last-child{border-bottom:0;}
+.row:active{background:#ECEEF3;}
+.no{width:28px;flex:none;text-align:right;font-size:14px;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-family:var(--hand);}
+.row .main{flex:1;min-width:0;}
+.row .t{display:block;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.row .o{display:block;font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px;}
+.row .o em{font-style:normal;color:var(--ink-soft);}
+.badges{display:flex;gap:4px;flex:none;}
+.badge{font-size:11px;font-weight:700;line-height:1;padding:4px 5px;border-radius:4px;border:1.2px solid currentColor;}
+.badge.mv{color:var(--ink-soft);}
+.badge.ly{color:var(--sung);}
+.fav{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;margin-right:-6px;}
+.fav svg{width:19px;height:19px;fill:none;stroke:#A5AAB8;stroke-width:2;}
+.fav.on svg{fill:var(--sung);stroke:var(--sung);}
+.row.now .t{color:var(--ink);font-weight:700;}
+.row.now .no{color:transparent;position:relative;}
+.row.now .no::after{content:"";position:absolute;right:2px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;
+  background:radial-gradient(circle,var(--paper) 0 18%,var(--ink) 19% 100%);
+  -webkit-mask:repeating-conic-gradient(#000 0 40deg,rgba(0,0,0,.45) 40deg 90deg);
+          mask:repeating-conic-gradient(#000 0 40deg,rgba(0,0,0,.45) 40deg 90deg);
+  animation:spin 1.6s linear infinite;animation-play-state:paused;}
+body.playing .row.now .no::after{animation-play-state:running;}
+.empty{padding:48px 24px;text-align:center;color:var(--mute);font-size:15px;}
+.empty button{margin-top:12px;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px;}
+.foot{padding:28px 20px 8px;font-size:12.5px;color:var(--mute);line-height:1.7;}
+
+/* ============ mini player ============ */
+#mini{position:fixed;left:10px;right:10px;bottom:calc(var(--safe-b) + 10px);z-index:40;height:var(--mini-h);
+  background:#fff;border-radius:18px;display:flex;align-items:center;gap:10px;padding:0 8px 0 10px;
+  box-shadow:0 14px 30px -10px rgba(16,24,64,.45),0 0 0 1px rgba(30,43,143,.08);
+  transform:translateY(calc(100% + 30px));transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:hidden;}
+#mini.show{transform:none;}
+#mini .prog{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--sung);}
+.mdisc{width:44px;height:44px;flex:none;border-radius:50%;
+  background:radial-gradient(circle,transparent 0 16%,rgba(255,255,255,.6) 16% 19%,transparent 19%),
+             conic-gradient(from 200deg,#D4D9DF,#F4F6F8,#CBD3DD,#E9E2EE,#F3F1DC,#D8E6E1,#D4D9DF);
+  -webkit-mask:radial-gradient(circle,transparent 0 9%,#000 10%);mask:radial-gradient(circle,transparent 0 9%,#000 10%);
+  animation:spin 2.2s linear infinite;animation-play-state:paused;}
+body.playing .mdisc{animation-play-state:running;}
+#mini .info{flex:1;min-width:0;text-align:left;padding:6px 0;}
+#mini .info .t{display:block;font-family:var(--hand);font-weight:700;font-size:16.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#mini .info .s{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ib{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;}
+.ib svg{fill:var(--text);}
+.ib.play{background:var(--ink);}
+.ib.play svg{fill:#fff;}
+
+/* ============ player: karaoke VCD screen ============ */
+#player{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:#fff;
+  background:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),
+    radial-gradient(120% 80% at 50% 0%,#1A2F8F 0%,var(--screen) 55%,#050D36 100%);
+  padding:calc(env(safe-area-inset-top) + 8px) 20px calc(var(--safe-b) + 22px);
+  transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1);visibility:hidden;}
+#player.open{transform:none;visibility:visible;}
+#player.dragging{transition:none;}
+.p-top{display:flex;align-items:center;justify-content:space-between;height:48px;}
+.p-top .ib svg{fill:#fff;}
+.p-top .cat{font-size:13px;color:rgba(255,255,255,.65);text-align:center;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;}
+.lyr-btn{height:34px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);font-size:14px;font-weight:700;color:#fff;}
+.lyr-btn.on{background:#fff;color:var(--screen);border-color:#fff;}
+.grab{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 4px;}
+
+.stage{flex:1;min-height:0;display:grid;place-items:center;padding:10px 0 14px;position:relative;}
+.stage video{width:100%;max-height:100%;border-radius:10px;background:#000;display:none;box-shadow:0 20px 50px -20px #000;}
+.p-disc{width:min(68vw,300px);aspect-ratio:1;border-radius:50%;position:relative;
+  background:
+    radial-gradient(circle,transparent 0 21%,rgba(255,255,255,.5) 21% 21.6%,rgba(180,188,200,.3) 21.6% 33%,transparent 33.4%),
+    conic-gradient(from 200deg,#C9CFD7,#F0F3F6 12%,#BFC9D6 24%,#E2D8E9 36%,#EEECD3 46%,#CFDFD9 56%,#C9CFD7 66%,#EEF1F4 80%,#C9CFD7);
+  -webkit-mask:radial-gradient(circle,transparent 0 7.2%,#000 7.5%);mask:radial-gradient(circle,transparent 0 7.2%,#000 7.5%);
+  box-shadow:0 30px 60px -25px rgba(0,0,0,.8);animation:spin 2.2s linear infinite;animation-play-state:paused;}
+body.playing .p-disc{animation-play-state:running;}
+.p-disc span{position:absolute;left:16%;top:58%;font-family:var(--hand);font-weight:700;color:var(--ink);font-size:min(5.6vw,22px);
+  transform:rotate(-9deg);max-width:62%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lyrics{display:none;position:absolute;inset:6px 0 12px;overflow-y:auto;-webkit-overflow-scrolling:touch;text-align:center;
+  font-size:18px;line-height:2.1;font-weight:500;white-space:pre-wrap;word-break:break-word;padding:8px 6px 40px;
+  text-shadow:0 0 1px #0A1A5E,0 1px 2px rgba(0,0,0,.8);
+  -webkit-mask:linear-gradient(transparent,#000 24px,#000 calc(100% - 48px),transparent);
+          mask:linear-gradient(transparent,#000 24px,#000 calc(100% - 48px),transparent);}
+.lyrics .none{padding-top:30%;color:rgba(255,255,255,.7);font-size:15px;line-height:1.8;text-shadow:none;}
+.lyrics .none small{display:block;font-size:13px;color:rgba(255,255,255,.5);margin-top:6px;}
+.stage.show-lyrics .lyrics{display:block;}
+.stage.show-lyrics video,.stage.show-lyrics .p-disc{display:none !important;}
+
+/* karaoke title: white with blue outline; sung part fills pink */
+.kara{position:relative;font-weight:900;font-size:30px;line-height:1.25;white-space:nowrap;text-align:center;
+  letter-spacing:.02em;margin:0 auto;max-width:100%;}
+.kara .k{display:inline-block;position:relative;}
+.kara .k b{font-weight:900;color:#fff;-webkit-text-stroke:5px #1428B8;paint-order:stroke fill;}
+.kara .k i{font-style:normal;position:absolute;left:0;top:0;color:var(--sung);-webkit-text-stroke:5px #fff;paint-order:stroke fill;
+  clip-path:inset(-10px calc((100% + 20px) * (1 - var(--pn,0)) - 10px) -10px -10px);}
+.p-orig{text-align:center;font-size:14px;color:rgba(255,255,255,.7);margin-top:8px;min-height:21px;}
+.p-orig em{font-style:normal;color:#fff;font-family:var(--hand);font-weight:700;font-size:16px;}
+.times{display:flex;justify-content:space-between;font-size:12px;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums;margin-top:14px;}
+.seek{position:relative;height:28px;margin-top:2px;touch-action:none;cursor:pointer;}
+.seek::before{content:"";position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);}
+.seek .f{position:absolute;left:0;top:12px;height:4px;border-radius:2px;background:var(--sung);width:0;}
+.seek .h{position:absolute;top:6px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;left:0;box-shadow:0 2px 6px rgba(0,0,0,.4);}
+.ctrl{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:0 4px;}
+.ctrl .ib svg{fill:#fff;}
+.ctrl .ib.big{width:58px;height:58px;}
+.ctrl .ib.play{width:74px;height:74px;background:#fff;}
+.ctrl .ib.play svg{fill:var(--screen);}
+.ctrl .ib.mode{opacity:.45;}
+.ctrl .ib.mode.on{opacity:1;}
+.ctrl .ib.mode.on svg{fill:var(--sung);}
+.p-extra{display:flex;justify-content:center;gap:28px;margin-top:12px;}
+.p-extra button{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:rgba(255,255,255,.75);padding:6px 4px;}
+.p-extra svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;}
+.p-extra .on{color:var(--sung);}
+.p-extra .on svg{fill:var(--sung);stroke:var(--sung);}
+
+#toast{position:fixed;left:50%;bottom:calc(var(--mini-h) + var(--safe-b) + 24px);transform:translate(-50%,20px);opacity:0;
+  background:var(--text);color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;z-index:80;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;pointer-events:none;
+  transition:opacity .2s,transform .2s;}
+#toast.show{opacity:1;transform:translate(-50%,0);}
+#player.open ~ #toast{bottom:calc(var(--safe-b) + 30px);}
+
+
+/* ============ password gate ============ */
+html.locked body > :not(#gate){display:none !important;}
+#gate{display:none;}
+html.locked #gate{display:flex;position:fixed;inset:0;z-index:100;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px 24px calc(var(--safe-b) + 24px);background:var(--silver);text-align:center;}
+#gate .gdisc{width:150px;aspect-ratio:1;border-radius:50%;margin-bottom:26px;
+  background:radial-gradient(circle,transparent 0 21%,rgba(255,255,255,.55) 21% 21.6%,rgba(180,188,200,.35) 21.6% 33%,transparent 33.4%),
+    conic-gradient(from 200deg,#D4D9DF,#F4F6F8 12%,#CBD3DD 24%,#E9E2EE 36%,#F3F1DC 46%,#D8E6E1 56%,#D4D9DF 66%,#F2F4F6 80%,#D4D9DF);
+  -webkit-mask:radial-gradient(circle,transparent 0 7.2%,#000 7.5%);mask:radial-gradient(circle,transparent 0 7.2%,#000 7.5%);
+  box-shadow:0 18px 40px -18px rgba(20,30,70,.45);}
+#gate h2{font-family:var(--hand);font-weight:700;color:var(--ink);font-size:30px;line-height:1.1;}
+#gate p{color:var(--mute);font-size:14px;margin-top:10px;max-width:20em;line-height:1.6;}
+#gate form{display:flex;gap:8px;margin-top:22px;width:100%;max-width:300px;}
+#gate input{flex:1;min-width:0;height:50px;border-radius:12px;border:1.5px solid var(--rule);background:#fff;
+  font:inherit;font-size:22px;letter-spacing:.4em;text-align:center;color:var(--text);outline:0;}
+#gate input:focus{border-color:var(--ink);}
+#gate button{height:50px;padding:0 20px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;}
+#gate .err{color:var(--sung);font-size:13.5px;margin-top:12px;min-height:20px;}
+#gate.shake form{animation:shake .35s;}
+@keyframes shake{25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+
+@media (min-width:640px){
+  .hero{max-width:640px;margin:0 auto;}
+  .inlay{max-width:640px;margin:0 auto;}
+  #mini{max-width:620px;left:50%;right:auto;width:calc(100% - 20px);transform:translate(-50%,calc(100% + 30px));}
+  #mini.show{transform:translateX(-50%);}
+  #player{max-width:520px;left:50%;right:auto;width:100%;transform:translate(-50%,100%);}
+  #player.open{transform:translateX(-50%);}
+}
+@media (prefers-reduced-motion:reduce){
+  .disc,.mdisc,.p-disc,.row.now .no::after{animation:none !important;}
+  #mini,#player,#toast{transition:none;}
+}
+</style>
+<script>
+(function(){var ok=false;try{ok=localStorage.getItem("rb-pass")==="e5c645c9";}catch(e){}
+if(!ok)document.documentElement.classList.add("locked");})();
+</script>
 </head>
 <body>
-<h1>咸歌网  粤语第一咸歌收集网</h1>
-<h2>投稿/咸歌讨论：qq群 772747931</h2>
-<a href="net/RichardBillyham.html">Richard Billyham</a>
-<br>
-<a href="net/aoTeJia.html">奥特加</a>
-<br>
-<a href="net/HKGoldenMusic.html">高登</a>
-<br>
-<a href="net/liQiuXia.html">李秋霞</a>
-<br>
-<a href="net/other.html">其他</a>
-<br>
-<p>网站超级卡，建议下载再来看，下载慢可以用下载器比如Motrix</p>
-<p>持续更新中...</p>
-<p>更新日志：</p>
-<p>補全奧特加歌曲</p>
-<p>糾正《來來回回鋤七妳》部分歌词</p>
-<p>2024/3/2 更新高登音乐歌曲</P>
-<p>Powered by SPP, Maoming Boya</p>
+<div id="gate" role="dialog" aria-labelledby="gateTitle">
+  <div class="gdisc" aria-hidden="true"></div>
+  <h2 id="gateTitle">請輸入密碼</h2>
+  <p>本站內容含粗口及性描寫，只供 18 歲或以上人士收聽。輸入密碼即表示你已年滿 18 歲。</p>
+  <form id="gateForm" autocomplete="off">
+    <input id="gatePw" type="password" inputmode="numeric" maxlength="12" aria-label="密碼" autofocus>
+    <button type="submit">進入</button>
+  </form>
+  <div class="err" id="gateErr" role="alert"></div>
+</div>
+
+<section class="hero">
+  <div class="disc" aria-hidden="true">
+    <div class="label">
+      <span class="l3">翻版自用</span>
+      <span class="l1">RB 不文金曲</span>
+      <svg class="scrib" viewBox="0 0 120 14"><path d="M2 9 C 20 3, 40 12, 60 7 S 100 4, 118 8" fill="none" stroke="#1E2B8F" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span class="l2">全集 146首</span>
+    </div>
+  </div>
+  <div class="title-block">
+    <h1>Richard<br>Billyham</h1>
+    <p>WinMX 年代傳落嚟嘅不文改編歌，146 首全部喺度。</p>
+  </div>
+  <div class="hero-actions">
+    <button class="btn-shuffle" id="shuffleAll">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path d="M10.6 9.2 7.5 6H2V4h6.3l3.7 3.8-1.4 1.4zM14.5 4H22v6h-2V7.4l-4.9 5L13.7 11l4.9-5h-4.1V4zM20 16.6V14h2v6h-7.5v-2h4.1l-5-5.1 1.4-1.4 5 5.1zM2 18h5.5l2.3-2.4 1.4 1.5L8.3 20H2v-2z"/></svg>
+      隨機播放全部
+    </button>
+    <button class="today" id="todayBtn"><span>今日推介</span><b id="todayName"></b></button>
+  </div>
+</section>
+
+<main class="inlay">
+  <div class="bar">
+    <label class="search" id="searchBox">
+      <svg width="18" height="18" viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
+      <input id="q" type="search" placeholder="搵歌名或者原曲" autocomplete="off" enterkeyhint="search">
+      <button class="clear" id="qClear" aria-label="清除搜尋">×</button>
+    </label>
+    <nav class="tabs" id="tabs" aria-label="分類"></nav>
+  </div>
+  <div class="list-head"><h2 id="listTitle">全部歌曲</h2><span id="listCount"></span></div>
+  <ol id="list"></ol>
+  <div class="empty" id="empty" hidden></div>
+  <p class="foot">歌曲及資料整理自 liaoshuaige.github.io 存檔及香港網絡大典。原曲資料未齊，知道的歡迎補充。</p>
+</main>
+
+<button id="mini" aria-label="打開播放器">
+  <span class="mdisc" aria-hidden="true"></span>
+  <span class="info"><span class="t" id="mTitle">—</span><span class="s" id="mSub"></span></span>
+  <span class="ib" id="mPrev" role="button" aria-label="上一首"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></span>
+  <span class="ib play" id="mPlay" role="button" aria-label="播放"><svg width="22" height="22" viewBox="0 0 24 24"><path class="pp" d="M8 5v14l11-7z"/></svg></span>
+  <span class="ib" id="mNext" role="button" aria-label="下一首"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></span>
+  <span class="prog" id="mProg"></span>
+</button>
+
+<section id="player" aria-label="播放器" aria-hidden="true">
+  <div class="grab" id="grab"></div>
+  <div class="p-top">
+    <button class="ib" id="pClose" aria-label="收起播放器"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button>
+    <span class="cat" id="pCat"></span>
+    <button class="lyr-btn" id="lyrBtn" aria-pressed="false">歌詞</button>
+  </div>
+  <div class="stage" id="stage">
+    <video id="media" playsinline preload="metadata"></video>
+    <div class="p-disc" id="pDisc" aria-hidden="true"><span id="pDiscLabel"></span></div>
+    <div class="lyrics" id="lyrics"></div>
+  </div>
+  <div class="kara" id="kara" aria-live="polite"><span class="k" id="karaK"><b id="karaB"></b></span></div>
+  <div class="p-orig" id="pOrig"></div>
+  <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+  <div class="seek" id="seek" role="slider" aria-label="播放進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="f" id="seekF"></div><div class="h" id="seekH"></div></div>
+  <div class="ctrl">
+    <button class="ib mode" id="shufBtn" aria-label="隨機播放" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M10.6 9.2 7.5 6H2V4h6.3l3.7 3.8-1.4 1.4zM14.5 4H22v6h-2V7.4l-4.9 5L13.7 11l4.9-5h-4.1V4zM20 16.6V14h2v6h-7.5v-2h4.1l-5-5.1 1.4-1.4 5 5.1zM2 18h5.5l2.3-2.4 1.4 1.5L8.3 20H2v-2z"/></svg></button>
+    <button class="ib big" id="pPrev" aria-label="上一首"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+    <button class="ib play" id="pPlay" aria-label="播放"><svg width="34" height="34" viewBox="0 0 24 24"><path class="pp" d="M8 5v14l11-7z"/></svg></button>
+    <button class="ib big" id="pNext" aria-label="下一首"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+    <button class="ib mode" id="repBtn" aria-label="單曲重播" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button>
+  </div>
+  <div class="p-extra">
+    <button id="pFav"><svg viewBox="0 0 24 24"><path d="M12 20.5 4.6 13.4A4.7 4.7 0 0 1 12 7.3a4.7 4.7 0 0 1 7.4 6.1z"/></svg><span>加入最愛</span></button>
+    <button id="pShare"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></svg><span>分享</span></button>
+  </div>
+</section>
+
+<div id="toast" role="status"></div>
+
+<script>
+const BASE = "";
+const CATS = [{"title": "粵語歌", "files": [{"n": "一起屌過的日子", "u": "song/yueYu/%E4%B8%80%E8%B5%B7%E5%B1%8C%E8%BF%87%E7%9A%84%E6%97%A5%E5%AD%90.mp4", "v": 1, "o": "一起走過的日子", "r": "一起屌过的日子"}, {"n": "今晚出去滾", "u": "song/yueYu/%E4%BB%8A%E6%99%9A%E5%87%BA%E5%8E%BB%E6%BB%9A.mp4", "v": 1, "o": "給我一個吻", "r": "今晚出去滚"}, {"n": "今晚屌尻你", "u": "song/yueYu/%E4%BB%8A%E6%99%9A%E5%B1%8C%E5%B0%BB%E4%BD%A0.mp4", "v": 1, "o": "怎麼捨得你", "r": "今晚屌尻你"}, {"n": "倩影", "u": "song/yueYu/%E5%80%A9%E5%BD%B1.mp4", "v": 1, "o": "倩影", "r": "倩影"}, {"n": "做一晚泥工", "u": "song/yueYu/%E5%81%9A%E4%B8%80%E6%99%9A%E6%B3%A5%E5%B7%A5.mp4", "v": 1, "o": "讓一切隨風", "r": "做一晚泥工"}, {"n": "冷雨夜", "u": "song/yueYu/%E5%86%B7%E9%9B%A8%E5%A4%9C.mp4", "v": 1, "o": "冷雨夜", "r": "冷雨夜"}, {"n": "分飛燕", "u": "song/yueYu/%E5%88%86%E9%A3%9E%E7%87%95.mp4", "v": 1, "o": "分飛燕", "r": "分飞燕"}, {"n": "可愛的笑容", "u": "song/yueYu/%E5%8F%AF%E7%88%B1%E7%9A%84%E7%AC%91%E5%AE%B9.mp3", "v": 0, "o": "可愛的笑容", "r": "可爱的笑容", "l": "招妓我想挖西窿加渣蓮\n只西罅好臭黑過蓮蓉\n招妓我想挖西窿的裏邊\n看西里可有可怕的蛀蟲\n將陰莖兜心抽插大力咁棟\n碌尻已給她搞興子宮水腫\n為着叫雞我定要早\n屌西想屌老母\n我的碌尻似大撚射炮洞\n為着叫雞我定要早\n屌西想屌老母\n插碌柚好怕逼爆膿\n條柒有火\n我喜歡玩渣胸\n看她已吹我碌野吹到紅\n條柒有火\n我喜歡插西窿\n我生曬芒果春袋出曬膿\n口腔裏輕輕抽送用力轉動\n口腔出漲周身舒暢標精標空\n為着叫雞我定要早\n屌西想屌老母\n我的碌尻似大撚射炮洞\n為着叫雞我定要早\n屌西想屌老母\n插碌柚好怕逼爆膿\n為着叫雞我定要早\n屌西想屌老母\n我的碌尻似大撚射炮洞\n為着叫雞我定要早\n屌西想屌老母\n插碌柚好怕逼爆膿\n為着叫雞我定要早\n屌西想屌老母\n我的碌尻似大撚射炮洞\n為着叫雞我定要早\n屌西想屌老母\n插碌柚好怕逼爆膿"}, {"n": "插實", "u": "song/yueYu/%E5%90%BB%E5%88%AB%EF%BC%88%E6%8F%92%E5%AE%9E%EF%BC%89.mp3", "v": 0, "o": "吻別", "r": "吻别（插实）", "l": "狂鋤落女蓮蓮\n令陰莖內濕遍\n調情抹豔\n不理黃老嫩\n撩動佢塊蓮\n啜緊她右乳\n閪窿濕透我的撚邊\n條柒在下陰裏\n又抽插又濕遍\n狂流的閪水似小便\n條柒像發癲\n似一轆大柱\n深深一棍\n快慰似仙\n鋤柒你再撬你\n屌閪窿真系痛苦\n麻粒佬儘量的幹\n玩SM  坐蓮\n含實我的老虎鞭\n玩你下部大髀\n用你閪窿的啜力（吸力的意思？）\n合再（還是合作？）磨鍊\n鋤柒你再撬你\n屌閪窿真系痛苦\n麻粒佬儘量的幹\n玩SM  坐蓮\n含實我的老虎鞭\n玩你下部大髀\n讓我深深的插實\n讓我插柒你"}, {"n": "大種淫婦", "u": "song/yueYu/%E5%A4%A7%E7%A7%8D%E6%B7%AB%E5%A6%87.mp4", "v": 1, "o": "春風吻上我的臉", "r": "大种淫妇"}, {"n": "大陰核", "u": "song/yueYu/%E5%A4%A7%E9%98%B4%E6%A0%B8.mp4", "v": 1, "o": "牛油蛋撻", "r": "大阴核"}, {"n": "屌你的那天下着雨", "u": "song/yueYu/%E5%B1%8C%E4%BD%A0%E7%9A%84%E9%82%A3%E5%A4%A9%E4%B8%8B%E7%9D%80%E9%9B%A8.mp4", "v": 1, "o": "你走的那天下著雨", "r": "屌你的那天下着雨"}, {"n": "屌西代表我的心", "u": "song/yueYu/%E5%B1%8C%E8%A5%BF%E4%BB%A3%E8%A1%A8%E6%88%91%E7%9A%84%E5%BF%83.mp4", "v": 1, "o": "月亮代表我的心", "r": "屌西代表我的心"}, {"n": "屌西前夕", "u": "song/yueYu/%E5%B1%8C%E8%A5%BF%E5%89%8D%E5%A4%95.mp4", "v": 1, "o": "決戰前夕", "r": "屌西前夕"}, {"n": "牀邊咬蔗", "u": "song/yueYu/%E5%BA%8A%E8%BE%B9%E5%92%AC%E8%94%97.mp4", "v": 1, "o": "忘不了您", "r": "床边咬蔗"}, {"n": "撲野之歌", "u": "song/yueYu/%E6%89%91%E9%87%8E%E4%B9%8B%E6%AD%8C.mp4", "v": 1, "o": "懷舊", "r": "扑野之歌"}, {"n": "打飛機", "u": "song/yueYu/%E6%89%93%E9%A3%9E%E6%9C%BA.mp4", "v": 1, "o": "我應該", "r": "打飞机"}, {"n": "掉啦星", "u": "song/yueYu/%E6%8E%89%E5%95%A6%E6%98%9F.mp4", "v": 1, "o": "夜雨聲", "r": "掉啦星"}, {"n": "新禪院鐘聲", "u": "song/yueYu/%E6%96%B0%E7%A6%85%E9%99%A2%E9%92%9F%E5%A3%B0.mp4", "v": 1, "o": "新禪院鐘聲", "r": "新禅院钟声"}, {"n": "舊歡如夢", "u": "song/yueYu/%E6%97%A7%E6%AC%A2%E5%A6%82%E6%A2%A6.mp4", "v": 1, "o": "舊歡如夢", "r": "旧欢如梦"}, {"n": "明天你是否依然愛我", "u": "song/yueYu/%E6%98%8E%E5%A4%A9%E4%BD%A0%E6%98%AF%E5%90%A6%E4%BE%9D%E7%84%B6%E7%88%B1%E6%88%91.mp4", "v": 1, "o": "明天你是否依然愛我", "r": "明天你是否依然爱我"}, {"n": "條柴好醒", "u": "song/yueYu/%E6%9D%A1%E6%9F%B4%E5%A5%BD%E9%86%92.mp4", "v": 1, "o": "舊情綿綿", "r": "条柴好醒"}, {"n": "條野細", "u": "song/yueYu/%E6%9D%A1%E9%87%8E%E7%BB%86.mp4", "v": 1, "o": "情已逝", "r": "条野细"}, {"n": "來來回回鋤七你", "u": "song/yueYu/%E6%9D%A5%E6%9D%A5%E5%9B%9E%E5%9B%9E%E9%94%84%E4%B8%83%E4%BD%A0.mp4", "v": 1, "o": "來來回回", "r": "来来回回锄七你"}, {"n": "浪人淫歌", "u": "song/yueYu/%E6%B5%AA%E4%BA%BA%E6%B7%AB%E6%AD%8C.mp4", "v": 1, "o": "浪人情歌", "r": "浪人淫歌"}, {"n": "淫書", "u": "song/yueYu/%E6%B7%AB%E4%B9%A6.mp4", "v": 1, "o": "情書", "r": "淫书"}, {"n": "淫憑誰來定錯對", "u": "song/yueYu/%E6%B7%AB%E5%87%AD%E8%B0%81%E6%9D%A5%E5%AE%9A%E9%94%99%E5%AF%B9.mp4", "v": 1, "o": "情憑誰來定錯對", "r": "淫凭谁来定错对"}, {"n": "生花柳", "u": "song/yueYu/%E7%94%9F%E8%8A%B1%E6%9F%B3.mp4", "v": 1, "o": "順流逆流", "r": "生花柳"}, {"n": "落馬檻", "u": "song/yueYu/%E8%90%BD%E9%A9%AC%E6%A7%9B.mp4", "v": 1, "o": "月半彎", "r": "落马槛"}, {"n": "蝦妹共你", "u": "song/yueYu/%E8%99%BE%E5%A6%B9%E5%85%B1%E4%BD%A0.mp4", "v": 1, "o": "蝦妹共你", "r": "虾妹共你"}, {"n": "西水隔天涯", "u": "song/yueYu/%E8%A5%BF%E6%B0%B4%E9%9A%94%E5%A4%A9%E6%B6%AF.mp3", "v": 0, "o": "", "r": "西水隔天涯", "l": "妹愛哥條柒\n哥愛妹個喇叭蓮\n恨月經屌閪唔方便\n我唯有擰轉個屎忽屌\n春袋督屎眼屎都飈埋\n旭親損嗮就流膿\n預計系安全日\n哥卻去屌雞\n我（還是孤？）獨守個閪毛林\n我無法有閪屌\n只願他屌我三百六十雲\n屌閪歡樂樂無窮\n屌閪歡樂樂無窮\n攬住閪皮多有味\n長別無奇打飛機\n往日屌我難忘記\n你吹龜頭我吹簫\n預計系安全日\n哥卻去屌雞\n我獨守個閪毛林\n我無法有閪屌\n只願他屌我三百六十雲\n屌閪歡樂樂無窮\n屌閪歡樂樂無窮\n只願他屌我三百六十雲\n屌閪歡樂樂無窮\n屌閪歡樂樂無窮"}, {"n": "問我碌鳩有幾粗", "u": "song/yueYu/%E9%97%AE%E6%88%91%E7%A2%8C%E9%B8%A0%E6%9C%89%E5%87%A0%E7%B2%97.mp4", "v": 1, "o": "問我", "r": "问我碌鸠有几粗"}, {"n": "雨絲情愁", "u": "song/yueYu/%E9%9B%A8%E4%B8%9D%E6%83%85%E6%84%81.mp4", "v": 1, "o": "雨絲情愁", "r": "雨丝情愁"}, {"n": "雨中的戀人們", "u": "song/yueYu/%E9%9B%A8%E4%B8%AD%E7%9A%84%E6%81%8B%E4%BA%BA%E4%BB%AC.mp3", "v": 0, "o": "", "r": "雨中的恋人们", "l": "糧頭有錢我碌鳩痕\n深水埗與缽蘭街亂拱\n有隻鳳姐阿姨\n塊面化妝濃\n只平平的胸\n我條柴痕又痛\n讓摸蓮啜啜波蒂\n屌鳩佢個洞\n徘徊在老舉陰道\n碌鳩射精不停抽送\n那濕潤的屎眼\n似豆醬一樣濃\n又前又後的屌\n條柴微軟\n像好色老漢推車\n奔周出籠\n八舊，老舉要收我無奈心痛\n找數以後碌嘢惡受像愛滋傳送\n哦呵\n怕她怕她有梅毒驚鴻（這個沒聽出來）\n驗血、測試小便\n瀨嘢冇陰公\n哦呵\n打針真惡頂\n毒細胞已擴展處處\n醫生將我碌鳩切咗\n太監春袋已像風\n碌鳩拎去浸酒\n沒臘腸已變咗太監\n春子已經切咗\n像女人\n條柒被封（這裏也沒聽出來）"}, {"n": "鴨仔自嘆", "u": "song/yueYu/%E9%B8%AD%E4%BB%94%E8%87%AA%E5%8F%B9.mp4", "v": 1, "o": "新桃花江", "r": "鸭仔自叹"}]}, {"title": "國語歌曲", "files": [{"n": "一起去做愛", "u": "song/guoYu/%E4%B8%80%E8%B5%B7%E5%8E%BB%E5%81%9A%E7%88%B1.mp4", "v": 1, "o": "何日君再來", "r": "一起去做爱"}, {"n": "一起去戴保險套", "u": "song/guoYu/%E4%B8%80%E8%B5%B7%E5%8E%BB%E6%88%B4%E4%BF%9D%E9%99%A9%E5%A5%97.mp4", "v": 1, "o": "尋夢園", "r": "一起去戴保险套"}, {"n": "鄉間的小路", "u": "song/guoYu/%E4%B9%A1%E9%97%B4%E7%9A%84%E5%B0%8F%E8%B7%AF.mp4", "v": 1, "o": "鄉間的小路", "r": "乡间的小路"}, {"n": "外婆家的澎湖灣", "u": "song/guoYu/%E5%A4%96%E5%A9%86%E5%AE%B6%E7%9A%84%E6%BE%8E%E6%B9%96%E6%B9%BE.mp4", "v": 1, "o": "外婆的澎湖灣", "r": "外婆家的澎湖湾"}, {"n": "夜來吹", "u": "song/guoYu/%E5%A4%9C%E6%9D%A5%E5%90%B9.mp4", "v": 1, "o": "夜來香", "r": "夜来吹"}, {"n": "如果你是我的傳説", "u": "song/guoYu/%E5%A6%82%E6%9E%9C%E4%BD%A0%E6%98%AF%E6%88%91%E7%9A%84%E4%BC%A0%E8%AF%B4.mp4", "v": 1, "o": "你是我的傳說", "r": "如果你是我的传说"}, {"n": "對面的台灣豬看過來", "u": "song/guoYu/%E5%AF%B9%E9%9D%A2%E7%9A%84%E5%8F%B0%E6%B9%BE%E7%8C%AA%E7%9C%8B%E8%BF%87%E6%9D%A5.mp4", "v": 1, "o": "對面的女孩看過來", "r": "对面的台湾猪看过来"}, {"n": "屌太軟", "u": "song/guoYu/%E5%B1%8C%E5%A4%AA%E8%BD%AF.mp4", "v": 1, "o": "心太軟", "r": "屌太软"}, {"n": "性愛童年", "u": "song/guoYu/%E6%80%A7%E7%88%B1%E7%AB%A5%E5%B9%B4.mp4", "v": 1, "o": "童年", "r": "性爱童年"}, {"n": "挪威的森林", "u": "song/guoYu/%E6%8C%AA%E5%A8%81%E7%9A%84%E6%A3%AE%E6%9E%97.mp4", "v": 1, "o": "挪威的森林", "r": "挪威的森林"}, {"n": "掀起你的內褲來", "u": "song/guoYu/%E6%8E%80%E8%B5%B7%E4%BD%A0%E7%9A%84%E5%86%85%E8%A3%A4%E4%BE%86.mp4", "v": 1, "o": "掀起你的蓋頭來", "r": "掀起你的内裤來"}, {"n": "月經水", "u": "song/guoYu/%E6%9C%88%E7%BB%8F%E6%B0%B4.mp4", "v": 1, "o": "忘情水", "r": "月经水"}, {"n": "水手", "u": "song/guoYu/%E6%B0%B4%E6%89%8B.mp4", "v": 1, "o": "水手", "r": "水手"}, {"n": "舞女", "u": "song/guoYu/%E8%88%9E%E5%A5%B3.mp4", "v": 1, "o": "舞女", "r": "舞女"}, {"n": "西門町炮兵", "u": "song/guoYu/%E8%A5%BF%E9%97%A8%E7%94%BA%E7%82%AE%E5%85%B5.mp4", "v": 1, "o": "世界第一等", "r": "西门町炮兵"}]}, {"title": "與特殊事件有關的歌曲", "files": [{"n": "萬里長城滿虧佬", "u": "song/teDing/%E4%B8%87%E9%87%8C%E9%95%BF%E5%9F%8E%E6%BB%A1%E4%BA%8F%E4%BD%AC.mp4", "v": 1, "o": "大俠霍元甲", "r": "万里长城满亏佬"}, {"n": "聽翻版 支持翻版 支持古惑天王", "u": "song/teDing/%E5%90%AC%E7%BF%BB%E7%89%88%20%E6%94%AF%E6%8C%81%E7%BF%BB%E7%89%88%20%E6%94%AF%E6%8C%81%E5%8F%A4%E6%83%91%E5%A4%A9%E7%8E%8B.mp4", "v": 1, "o": "問我", "r": "听翻版 支持翻版 支持古惑天王"}, {"n": "女校男生吹吹吹", "u": "song/teDing/%E5%A5%B3%E6%A0%A1%E7%94%B7%E7%94%9F%E5%90%B9%E5%90%B9%E5%90%B9.mp4", "v": 1, "o": "女校男生", "r": "女校男生吹吹吹"}, {"n": "女校男生吹吹吹［重製版］", "u": "song/teDing/%E5%A5%B3%E6%A0%A1%E7%94%B7%E7%94%9F%E5%90%B9%E5%90%B9%E5%90%B9%5BRemake%5D.mp4", "v": 1, "o": "女校男生", "r": "女校男生吹吹吹[Remake]"}, {"n": "幸福的鮑魚", "u": "song/teDing/%E5%B9%B8%E7%A6%8F%E7%9A%84%E9%B2%8D%E9%B1%BC%EF%BC%88%E5%B9%B8%E7%A6%8F%E5%9C%A8%E9%B2%8D%E9%87%8C%EF%BC%89.mp3", "v": 0, "o": "幸福在這裡", "r": "幸福的鲍鱼（幸福在鲍里）", "l": "含柒又拉吹塊閪\n今晚執她八劑\n連隨拉低我褲襠\n波乳浪不堪計\n女啊嬌閪太濕滯\n寶寶個蓮姑真惡睇\n姣閪的放蕩\n抬住個窿撩鼻涕\n淫埋謝太真夠威\n襟哥今晚湊仔\n條柴粗生到處掙\n吉到硬啪死蟻\n叫拆天不似佳麗\n要拍翻些少三四仔\n紅黑的陰道\n淫蕩無一啲高貴"}, {"n": "我愛鮑魚嬌", "u": "song/teDing/%E6%88%91%E7%88%B1%E9%B2%8D%E9%B1%BC%E5%A8%87.mp3", "v": 0, "o": "望穿秋水", "r": "我爱鲍鱼娇", "l": "嬌嬌黑鮑擘開髀罅用野撬\n淫冠希日日含着雀仔吹下簫\n撬嬌嬌閪痛又叫標尿\n食了偉哥小啊嬌\n叫痛又尿尿\n花式宮裏撬拼命搖\n揾野撩 (揾啊嬌)\n望見塊野濕水標\n跟她一晚吹簫\n人人造愛村屎屌過\n撲野去又來\n叫聲嬌狂叫叫要\n黑鮑插落碌野濁流\n團住嬌鮑搖"}, {"n": "擔戀鳩校", "u": "song/teDing/%E6%8B%85%E6%81%8B%E9%B8%A0%E6%A0%A1.mp4", "v": 1, "o": "單戀高校", "r": "担恋鸠校"}, {"n": "斷背話今天", "u": "song/teDing/%E6%96%AD%E8%83%8C%E8%AF%9D%E4%BB%8A%E5%A4%A9.mp4", "v": 1, "o": "明日話今天", "r": "断背话今天"}, {"n": "舊日的鳩戟", "u": "song/teDing/%E6%97%A7%E6%97%A5%E7%9A%84%E9%B8%A0%E6%88%9F.mp4", "v": 1, "o": "舊日的足跡", "r": "旧日的鸠戟"}, {"n": "你的老二是要管的", "u": "song/teDing/%E6%B7%AB%E8%99%AB%20-%20%E4%BD%A0%E7%9A%84%E8%80%81%E4%BA%8C%E6%98%AF%E8%A6%81%E7%AE%A1%E7%9A%84.mp4", "v": 1, "o": "馬車伕之戀", "r": "淫虫 - 你的老二是要管的"}, {"n": "愛肥才會贏", "u": "song/teDing/%E7%88%B1%E8%82%A5%E6%89%8D%E4%BC%9A%E8%B5%A2%EF%BC%88%E8%82%A5%E9%96%AA%E5%B0%B1%E5%BF%AB%E9%92%89%EF%BC%89.mp4", "v": 1, "o": "愛拼才會贏", "r": "爱肥才会赢（肥閪就快钉）"}, {"n": "玩到周周恨", "u": "song/teDing/%E7%8E%A9%E5%88%B0%E5%91%A8%E5%91%A8%E6%81%A8.mp4", "v": 1, "o": "換到千般恨", "r": "玩到周周恨"}, {"n": "玩到周周恨［重製版］", "u": "song/teDing/%E7%8E%A9%E5%88%B0%E5%91%A8%E5%91%A8%E6%81%A8%5BRemake%5D.mp4", "v": 1, "o": "換到千般恨", "r": "玩到周周恨[Remake]"}, {"n": "淫情綿綿", "u": "song/teDing/%E7%9C%9F%E6%88%90%E8%9F%B2%20-%20%E6%B7%AB%E6%83%85%E7%B6%BF%E7%B6%BF%28%E6%92%AD%E7%A8%AE%E7%AF%87%29.mp3", "v": 0, "o": "舊情綿綿", "r": "真成蟲 - 淫情綿綿(播種篇)"}, {"n": "碌柒情歌", "u": "song/teDing/%E7%A2%8C%E6%9F%92%E6%83%85%E6%AD%8C.mp4", "v": 1, "o": "康定情歌", "r": "碌柒情歌"}, {"n": "碌柒情歌［重製版］", "u": "song/teDing/%E7%A2%8C%E6%9F%92%E6%83%85%E6%AD%8C%5BRemake%5D.mp4", "v": 1, "o": "康定情歌", "r": "碌柒情歌[Remake]"}, {"n": "碌野鐘意你", "u": "song/teDing/%E7%A2%8C%E9%87%8E%E9%92%9F%E6%84%8F%E4%BD%A0.mp4", "v": 1, "o": "一世鍾意你", "r": "碌野钟意你"}, {"n": "粗口歌 - 幪面CID - 國際強姦大醜聞 - 香港警方 - 警署內強姦", "u": "song/teDing/%E7%B2%97%E5%8F%A3%E6%AD%8C%20-%20%E5%B9%AA%E9%9D%A2CID%20-%20%E5%9C%8B%E9%9A%9B%E5%BC%B7%E5%A7%A6%E5%A4%A7%E9%86%9C%E8%81%9E%20-%20%E9%A6%99%E6%B8%AF%E8%AD%A6%E6%96%B9%20-%20%E8%AD%A6%E7%BD%B2%E5%85%A7%E5%BC%B7%E5%A7%A6%28%E5%B7%B2%E9%80%9A%E6%AB%83%29.mp4", "v": 1, "o": "幪面超人", "r": "粗口歌 - 幪面CID - 國際強姦大醜聞 - 香港警方 - 警署內強姦(已通櫃)"}, {"n": "肥婆入刀山", "u": "song/teDing/%E8%82%A5%E5%A9%86%E5%85%A5%E5%88%80%E5%B1%B1.mp4", "v": 1, "o": "誓要入刀山", "r": "肥婆入刀山"}, {"n": "肥婆就快釘（肥婆亮了紅燈）", "u": "song/teDing/%E8%82%A5%E5%A9%86%E5%B0%B1%E5%BF%AB%E9%92%89%EF%BC%88%E8%82%A5%E5%A9%86%E4%BA%AE%E4%BA%86%E7%BA%A2%E7%81%AF%EF%BC%89%EF%BC%88%E8%82%A5%E5%A9%86%E5%B0%B1%E5%BF%AB%E6%AD%BB%EF%BC%89.mp4", "v": 1, "o": "亮了紅燈", "r": "肥婆就快钉（肥婆亮了红灯）（肥婆就快死）"}, {"n": "肥婆落陰司", "u": "song/teDing/%E8%82%A5%E5%A9%86%E8%90%BD%E9%98%B4%E5%8F%B8.mp4", "v": 1, "o": "淚的小雨", "r": "肥婆落阴司"}, {"n": "西罅豔", "u": "song/teDing/%E8%A5%BF%E7%BD%85%E8%89%B3.mp4", "v": 1, "o": "檳城艷", "r": "西罅艳"}, {"n": "阿嬌撲野--撬下又停", "u": "song/teDing/%E9%98%BF%E5%A8%87%E6%89%91%E9%87%8E--%E6%92%AC%E4%B8%8B%E5%8F%88%E5%81%9C.mp4", "v": 1, "o": "採紅菱", "r": "阿娇扑野--撬下又停"}, {"n": "鳩山青", "u": "song/teDing/%E9%B8%A0%E5%B1%B1%E9%9D%92.mp4", "v": 1, "o": "高山青", "r": "鸠山青"}, {"n": "黑鮑搽油", "u": "song/teDing/%E9%BB%91%E9%B2%8D%E6%90%BD%E6%B2%B9.mp4", "v": 1, "o": "惦記這一些", "r": "黑鲍搽油"}, {"n": "黑鮑淫未夠", "u": "song/teDing/%E9%BB%91%E9%B2%8D%E6%B7%AB%E6%9C%AA%E5%A4%9F.mp3", "v": 0, "o": "與妳到永久", "r": "黑鲍淫未够", "l": "黑鮑鐘意含蕉\n黑鮑胸罩已經脱掉\n搞搞新意用花招　咬希哥吹下簫\n蓮姑奶到落腰　奶得太勁入面流尿\n又向閪窿撬　擰轉屎忽撬\n掙爆子宮今晚任撬\n＊淫賤嬌\n共我吹簫奶只袋　做到子宮黑曬\n屌損了池菇　條柴又通紅\n黑鮑又飢餓　想與我去肛交\n屌她的子宮屌損我池菇　屌閪淫未夠＊\n手指撩下淫嬌　希哥撩到阿女撒尿\n碌鳩粗過泥蜢　老漢推車起勢漫\n一晚七次唔多　塊閪太滑實在難撬\n又向閪窿撬　擰轉屎忽撬\n掙爆子宮今晚瀨尿\nRepeat＊\n\n淫賤嬌\n共我吹簫奶只袋　做到子宮黑曬\n屌損了池菇　條柴又通紅\n黑鮑又飢餓　想與我去肛交\n屌她的子宮屌損我池菇　屌閪淫未夠\n屌她的子宮屌損我池菇　屌閪淫未夠\n黑鮑的子宮屌損我池菇　黑鮑仍未夠"}]}, {"title": "賀年歌曲", "files": [{"n": "恭喜恭喜 - 極好意頭", "u": "song/heNian/%E6%81%AD%E5%96%9C%E6%81%AD%E5%96%9C%20-%20%E6%9E%81%E5%A5%BD%E6%84%8F%E5%A4%B4.mp4", "v": 1, "o": "恭喜恭喜", "r": "恭喜恭喜 - 极好意头"}, {"n": "賀年歌曲：新春頌獻 - 好意頭", "u": "song/heNian/%E8%B4%BA%E5%B9%B4%E6%AD%8C%E6%9B%B2%EF%BC%9A%E6%96%B0%E6%98%A5%E9%A2%82%E7%8C%AE%20-%20%E5%A5%BD%E6%84%8F%E5%A4%B4.mp4", "v": 1, "o": "新春頌獻", "r": "贺年歌曲：新春颂献 - 好意头"}, {"n": "賀新年 - 極好意頭", "u": "song/heNian/%E8%B4%BA%E6%96%B0%E5%B9%B4%20-%20%E6%9E%81%E5%A5%BD%E6%84%8F%E5%A4%B4.mp4", "v": 1, "o": "賀新年", "r": "贺新年 - 极好意头"}]}, {"title": "HK Golden Music", "files": [{"n": "17歲", "u": "song/HKGoldenMusic/17%E6%AD%B2.mp3", "v": 0, "o": "", "r": "17歲"}, {"n": "OPERA2", "u": "song/HKGoldenMusic/OPERA2.mp3", "v": 0, "o": "", "r": "OPERA2"}, {"n": "僅僅J埋-致敬AV女優［現場版］", "u": "song/HKGoldenMusic/%E4%BB%85%E4%BB%85J%E5%9F%8B-%E8%87%B4%E6%95%ACAV%E5%A5%B3%E4%BC%98%5BLive%5D.mp4", "v": 1, "o": "", "r": "仅仅J埋-致敬AV女优[Live]"}, {"n": "悽膠涼", "u": "song/HKGoldenMusic/%E5%87%84%E8%83%B6%E5%87%89.mp4", "v": 1, "o": "", "r": "凄胶凉"}, {"n": "好心收手", "u": "song/HKGoldenMusic/%E5%A5%BD%E5%BF%83%E6%94%B6%E6%89%8B.mp3", "v": 0, "o": "", "r": "好心收手"}, {"n": "家姐", "u": "song/HKGoldenMusic/%E5%AE%B6%E5%A7%90.mp4", "v": 1, "o": "", "r": "家姐"}, {"n": "幾許風雨", "u": "song/HKGoldenMusic/%E5%B9%BE%E8%A8%B1%E9%A2%A8%E9%9B%A8.mp3", "v": 0, "o": "", "r": "幾許風雨"}, {"n": "應該要做愛", "u": "song/HKGoldenMusic/%E6%87%89%E8%A9%B2%E8%A6%81%E5%81%9A%E6%84%9B.mp4", "v": 1, "o": "", "r": "應該要做愛"}, {"n": "朋友", "u": "song/HKGoldenMusic/%E6%9C%8B%E5%8F%8B.mp3", "v": 0, "o": "", "r": "朋友"}, {"n": "相逢何必曾屌屄", "u": "song/HKGoldenMusic/%E7%9B%B8%E9%80%A2%E4%BD%95%E5%BF%85%E6%9B%BE%E5%B1%8C%E5%B1%84.mp4", "v": 1, "o": "", "r": "相逢何必曾屌屄"}, {"n": "藍天", "u": "song/HKGoldenMusic/%E7%BB%98%E4%B8%BD%E5%A5%88%20-%20%E8%93%9D%E5%A4%A9.mp4", "v": 1, "o": "", "r": "绘丽奈 - 蓝天"}, {"n": "超級小咪咪", "u": "song/HKGoldenMusic/%E8%B6%85%E7%B4%9A%E5%B0%8F%E5%92%AA%E5%92%AA.mp4", "v": 1, "o": "", "r": "超級小咪咪"}, {"n": "阿伯鹹濕的秘密", "u": "song/HKGoldenMusic/%E9%98%BF%E4%BC%AF%E5%92%B8%E6%BF%95%E7%9A%84%E7%A7%98%E5%AF%86.mp4", "v": 1, "o": "", "r": "阿伯咸濕的秘密"}, {"n": "青春常駐", "u": "song/HKGoldenMusic/%E9%9D%92%E6%98%A5%E5%B8%B8%E9%A7%90.mp3", "v": 0, "o": "", "r": "青春常駐"}, {"n": "香港料理", "u": "song/HKGoldenMusic/%E9%A6%99%E6%B8%AF%E6%96%99%E7%90%86.mp3", "v": 0, "o": "", "r": "香港料理"}, {"n": "龍珠", "u": "song/HKGoldenMusic/%E9%BE%8D%E7%8F%A0.mp3", "v": 0, "o": "", "r": "龍珠"}]}, {"title": "奧特加", "files": [{"n": "分手總要在雨天", "u": "song/aoTeJia/%E5%88%86%E6%89%8B%E6%80%BB%E8%A6%81%E5%9C%A8%E9%9B%A8%E5%A4%A9.mp4", "v": 1, "o": "", "r": "分手总要在雨天"}, {"n": "吻別", "u": "song/aoTeJia/%E5%90%BB%E5%88%AB.mp4", "v": 1, "o": "", "r": "吻别", "l": "E                           C#m                                                               E         C#m      F#m        B\n佢那塊野會煲煙 條7嗦過變火箭                                                又見這晚條7生蘚 碰到果晚又7頭大戰\nA                               B                                                               E             C#m F#m     B\n某帶奶罩系度捱 做愛後佢永遠識做junm                                    期望看見你粒捻捻 用7頭皮打劫\nC#m   G#m   A       B     E                                                                E        C#m       F#m    B\n淫蟲條視線 成日看見你粒捻                                                    條7放毒箭 西會放閃電 濱州水7頭大戰\nA       G#m           F#m              B                                                    E        C#m       F#m    B       E\n能和人地照片 今晚你賓周生野識得閃                                       條7放毒箭 西會噴火焰 今晚佢西隆也都痴線\n           E                C#m\n條7放毒箭 塊西識噴煙\n            F#m          B\n回望昨日你兩個塔屎片\n           E                C#m\n條7做奉獻 塊西識噴煙\n            F#m         B\n回望昨日你那塊卵好閃"}, {"n": "奧特加即興改唱暗戀你", "u": "song/aoTeJia/%E5%A5%A5%E7%89%B9%E5%8A%A0%E5%8D%B3%E5%85%B4%E6%94%B9%E5%94%B1%E6%9A%97%E6%81%8B%E4%BD%A0.mp4", "v": 1, "o": "", "r": "奥特加即兴改唱暗恋你"}, {"n": "好均真八百蚊", "u": "song/aoTeJia/%E5%A5%BD%E5%9D%87%E7%9C%9F%E5%85%AB%E7%99%BE%E8%9A%8A%20%28%E5%8D%83%E6%9E%9D%E9%92%88%E5%88%BA%E5%9C%A8%E5%BF%83%29.mp4", "v": 1, "o": "", "r": "好均真八百蚊 (千枝针刺在心)", "l": "c     Am       c      am      c      am        G\n我除庫 心底裏其實好 猛掙  你除庫 竟可以有錢 穩\n      Em  g       F        Am     F     Dm  G\n其實你塊野 可以值成百萬 愛賣淫你愛含卵\n     C  Am C am   c       am    g\n你何故不懷孕 你何故偏偏都有錢穩\n      em    g           f      am     f      dm        c\n還是你卜野後 不再讓我留下 空追憶賓週上有唇印\n     am   g          am     f       g     c\n好天真 好天真要賣身 她的痛 苦有誰問\n      am   g         am     dm   f          g\n好均掙 好均掙八百蚊 周內凝着的血射這賤人\n     c      am   c    am     c    Am     g\n你還要 裝作你不開心 你還要 裝作好天真\n   em     g        f     am    f     dm     c\n其實你的快樂只 是含卵  身邊精液成日噴"}, {"n": "淫憑誰來定錯對", "u": "song/aoTeJia/%E6%B7%AB%E5%87%AD%E8%B0%81%E6%9D%A5%E5%AE%9A%E9%94%99%E5%AF%B9.mp4", "v": 1, "o": "情憑誰來定錯對", "r": "淫凭谁来定错对"}, {"n": "淫憑誰來定錯對［AI 翻唱］", "u": "song/aoTeJia/%E6%B7%AB%E5%87%AD%E8%B0%81%E6%9D%A5%E5%AE%9A%E9%94%99%E5%AF%B9%5BAI%20Cover%5D.mp4", "v": 1, "o": "情憑誰來定錯對", "r": "淫凭谁来定错对[AI Cover]"}]}, {"title": "李秋霞", "files": [{"n": "包公審案", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2001.%E5%8C%85%E5%85%AC%E5%AE%A1%E6%A1%88.mp3", "v": 0, "o": "", "r": "李秋霞 - 01.包公审案"}, {"n": "十擺十擺", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2002.%E5%8D%81%E6%91%86%E5%8D%81%E6%91%86.mp3", "v": 0, "o": "", "r": "李秋霞 - 02.十摆十摆"}, {"n": "乜都睇到囉", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2003.%E4%B9%9C%E9%83%BD%E7%9D%87%E5%88%B0%E5%9B%89.mp3", "v": 0, "o": "", "r": "李秋霞 - 03.乜都睇到囉"}, {"n": "你有訓", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2004.%E4%BD%A0%E6%9C%89%E8%AE%AD.mp3", "v": 0, "o": "", "r": "李秋霞 - 04.你有训"}, {"n": "馬來亞山番", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2005.%E9%A9%AC%E6%9D%A5%E4%BA%9A%E5%B1%B1%E7%95%AA.mp3", "v": 0, "o": "", "r": "李秋霞 - 05.马来亚山番"}, {"n": "忘記著底褲", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2006.%E5%BF%98%E8%AE%B0%E8%91%97%E5%BA%95%E8%A3%A4.mp3", "v": 0, "o": "", "r": "李秋霞 - 06.忘记著底裤"}, {"n": "鬼佬洞房", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2007.%E9%AC%BC%E4%BD%AC%E6%B4%9E%E6%88%BF.mp3", "v": 0, "o": "", "r": "李秋霞 - 07.鬼佬洞房"}, {"n": "印度神油", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2008.%E5%8D%B0%E5%BA%A6%E7%A5%9E%E6%B2%B9.mp3", "v": 0, "o": "", "r": "李秋霞 - 08.印度神油"}, {"n": "行雞竇", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2009.%E8%A1%8C%E9%B8%A1%E7%AA%A6.mp3", "v": 0, "o": "", "r": "李秋霞 - 09.行鸡窦"}, {"n": "撲嘢", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2010.%E6%89%91%E5%98%A2.mp3", "v": 0, "o": "", "r": "李秋霞 - 10.扑嘢"}, {"n": "油漆佬", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2011.%E6%B2%B9%E6%BC%86%E4%BD%AC.mp3", "v": 0, "o": "", "r": "李秋霞 - 11.油漆佬"}, {"n": "波霸", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2012.%E6%B3%A2%E9%9C%B8.mp3", "v": 0, "o": "", "r": "李秋霞 - 12.波霸"}, {"n": "開包歌", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2013.%E5%BC%80%E5%8C%85%E6%AD%8C.mp3", "v": 0, "o": "", "r": "李秋霞 - 13.开包歌"}, {"n": "除衫除褲", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2014.%E9%99%A4%E8%A1%AB%E9%99%A4%E8%A3%A4.mp3", "v": 0, "o": "", "r": "李秋霞 - 14.除衫除裤"}, {"n": "跳飛機", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2015.%E8%B7%B3%E9%A3%9E%E6%9C%BA.mp3", "v": 0, "o": "", "r": "李秋霞 - 15.跳飞机"}, {"n": "老坑你好嘢", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2016.%E8%80%81%E5%9D%91%E4%BD%A0%E5%A5%BD%E5%98%A2.mp3", "v": 0, "o": "", "r": "李秋霞 - 16.老坑你好嘢"}, {"n": "無聲一族", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2017.%E6%97%A0%E5%A3%B0%E4%B8%80%E6%97%8F.mp3", "v": 0, "o": "", "r": "李秋霞 - 17.无声一族"}, {"n": "牀上猛進", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2018.%E5%BA%8A%E4%B8%8A%E7%8C%9B%E8%BF%9B.mp3", "v": 0, "o": "", "r": "李秋霞 - 18.床上猛进"}, {"n": "三級片霸", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2019.%E4%B8%89%E7%BA%A7%E7%89%87%E9%9C%B8.mp3", "v": 0, "o": "", "r": "李秋霞 - 19.三级片霸"}, {"n": "男兒當自強", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2020.%E7%94%B7%E5%84%BF%E5%BD%93%E8%87%AA%E5%BC%BA.mp3", "v": 0, "o": "", "r": "李秋霞 - 20.男儿当自强"}, {"n": "解降佬", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2021.%E8%A7%A3%E9%99%8D%E4%BD%AC.mp3", "v": 0, "o": "", "r": "李秋霞 - 21.解降佬"}, {"n": "老雞自嘆", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2022.%E8%80%81%E9%B8%A1%E8%87%AA%E5%8F%B9.mp3", "v": 0, "o": "", "r": "李秋霞 - 22.老鸡自叹"}, {"n": "天涯妓女", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2023.%E5%A4%A9%E6%B6%AF%E5%A6%93%E5%A5%B3.mp3", "v": 0, "o": "", "r": "李秋霞 - 23.天涯妓女"}, {"n": "擒住少女猛咁流", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2024.%E6%93%92%E4%BD%8F%E5%B0%91%E5%A5%B3%E7%8C%9B%E5%92%81%E6%B5%81.mp3", "v": 0, "o": "", "r": "李秋霞 - 24.擒住少女猛咁流"}, {"n": "腎虧友", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2025.%E8%82%BE%E4%BA%8F%E5%8F%8B.mp3", "v": 0, "o": "", "r": "李秋霞 - 25.肾亏友"}, {"n": "肥婆只雞甩哂毛", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2026.%E8%82%A5%E5%A9%86%E5%8F%AA%E9%B8%A1%E7%94%A9%E5%93%82%E6%AF%9B.mp3", "v": 0, "o": "", "r": "李秋霞 - 26.肥婆只鸡甩哂毛"}, {"n": "性變態", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2027.%E6%80%A7%E8%AE%8A%E6%85%8B.mp3", "v": 0, "o": "", "r": "李秋霞 - 27.性變態"}, {"n": "死老蟹殼", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2028.%E6%AD%BB%E8%80%81%E8%9F%B9%E6%AE%BC.mp3", "v": 0, "o": "", "r": "李秋霞 - 28.死老蟹殼"}, {"n": "油滋仔落羅支", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2029.%E6%B2%B9%E6%BB%8B%E4%BB%94%E8%90%BD%E7%BE%85%E6%94%AF.mp3", "v": 0, "o": "", "r": "李秋霞 - 29.油滋仔落羅支"}, {"n": "食得唔好嘥", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2030.%E9%A3%9F%E5%BE%97%E5%94%94%E5%A5%BD%E5%98%A5%20%28%E5%B0%B9%E5%85%89%29.mp3", "v": 0, "o": "", "r": "李秋霞 - 30.食得唔好嘥 (尹光)"}, {"n": "臭男人", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2031.%E8%87%AD%E7%94%B7%E4%BA%BA.mp3", "v": 0, "o": "", "r": "李秋霞 - 31.臭男人"}, {"n": "新娘初夜情", "u": "song/liQiuXia/%E6%9D%8E%E7%A7%8B%E9%9C%9E%20-%2032.%E6%96%B0%E5%A8%98%E5%88%9D%E5%A4%9C%E6%83%85.mp3", "v": 0, "o": "", "r": "李秋霞 - 32.新娘初夜情"}]}, {"title": "其他", "files": [{"n": "添精［18+］", "u": "song/other/Gut%20Yeah%20Online%20Team%20-%20%E6%B7%BB%E7%B2%BE%20%5B18%2B%5D.mp4", "v": 1, "o": "", "r": "Gut Yeah Online Team - 添精 [18+]"}, {"n": "原來他碌勁太細", "u": "song/other/%E3%80%90%E6%85%8E%E5%85%A5%E3%80%91%E5%8E%9F%E4%BE%86%E4%BB%96%E7%A2%8C%E5%8B%81%E5%A4%AA%E7%B4%B0%20-%20YouTube.mp3", "v": 0, "o": "", "r": "【慎入】原來他碌勁太細 - YouTube"}, {"n": "兒子生性病母倍感痛悲［現場版］", "u": "song/other/%E5%84%BF%E5%AD%90%E7%94%9F%E6%80%A7%E7%97%85%E6%AF%8D%E5%80%8D%E6%84%9F%E7%97%9B%E6%82%B2%5BLive%5D.mp4", "v": 1, "o": "", "r": "儿子生性病母倍感痛悲[Live]"}, {"n": "其實毒撚一個更開心 洗撚你講", "u": "song/other/%E5%85%B6%E5%AF%A6%E6%AF%92%E6%92%9A%E4%B8%80%E5%80%8B%E6%9B%B4%E9%96%8B%E5%BF%83%20%E6%B4%97%E6%92%9A%E4%BD%A0%E8%AC%9B%20-%20YouTube.mp3", "v": 0, "o": "", "r": "其實毒撚一個更開心 洗撚你講 - YouTube"}, {"n": "鹹鹹濕濕郭富城 晚晚R春袋", "u": "song/other/%E5%92%B8%E5%92%B8%E6%BF%95%E6%BF%95%E9%83%AD%E5%AF%8C%E5%9F%8E%20%E6%99%9A%E6%99%9AR%E6%98%A5%E8%A2%8B.mp4", "v": 1, "o": "", "r": "咸咸濕濕郭富城 晚晚R春袋", "l": "曲：吉田正\n唱：kimaru\n詞：新鮮威，反高潮\n\n鹹鹹濕濕郭富城 晚晚R春袋\n撥開鳩毛拿出鳩頭 咆哮插月亮\n唔驚縮陽條撚包莖 夜夜插爆洞\n猛哎(嗌)救命 我碌鳩插極唔夠力\n中出歡暢含柒愉快\n碌野再愉快向上\n\n老處女插左幾下咬唇盼望\n屌屌屌柒頭在屎忽窿裡插支香\n每夜每朝插後面　悲痛流膿\n究極馬撚配情郎 衝爆袋\n啊　賓周插在深溝 最斷腸\n穴穴肛肛..　穴穴肛肛.. 穴穴肛肛..　穴穴肛肛..\n\n大陸妹仔百五元 百五撲三鑊\n抬高陰囊扶穩張牀淫處放蕩\n撬開鮑魚掏出陰莖 賣力幹八鑊\n笑對美穴﻿ 脱光光訓在牀上\n叫著歡暢 狂龍亂舞 J兩野 射上月亮\n\n插插插插左千遍射在下陰上\n屌西窿付錢後晚刻想話再返桌\n進在馬攬卻遇同袍 相約同房\n插入老雞爆射後面 真陰毒\n啊 身體紀錄一出最斷腸"}, {"n": "尻頭變", "u": "song/other/%E5%B0%BB%E5%A4%B4%E5%8F%98.mp4", "v": 1, "o": "", "r": "尻头变"}, {"n": "插這籮", "u": "song/other/%E6%8F%92%E8%BF%99%E7%AE%A9.mp4", "v": 1, "o": "", "r": "插这箩"}, {"n": "插錯洞", "u": "song/other/%E6%8F%92%E9%8C%AF%E6%B4%9E%28%E5%A5%B3%E6%96%B9%E5%BF%83%E8%81%B2%E7%89%88%29%20-%20YouTube.mp3", "v": 0, "o": "", "r": "插錯洞(女方心聲版) - YouTube"}, {"n": "插錯洞", "u": "song/other/%E6%8F%92%E9%8C%AF%E6%B4%9E%28%E7%94%B7%E4%BA%BA%E5%BF%83%E8%81%B2%E7%89%88%29%20-%20YouTube.mp3", "v": 0, "o": "", "r": "插錯洞(男人心聲版) - YouTube"}, {"n": "是你偷偷摸摸拉我入廁所", "u": "song/other/%E6%98%AF%E4%BD%A0%E5%81%B7%E5%81%B7%E6%91%B8%E6%91%B8%E6%8B%89%E6%88%91%E5%85%A5%E5%8E%95%E6%89%80.mp4", "v": 1, "o": "", "r": "是你偷偷摸摸拉我入厕所"}, {"n": "正義之歌-屌你老母西呀屌你老母東", "u": "song/other/%E6%AD%A3%E4%B9%89%E4%B9%8B%E6%AD%8C-%E5%B1%8C%E4%BD%A0%E8%80%81%E6%AF%8D%E8%A5%BF%E5%91%80%E5%B1%8C%E4%BD%A0%E8%80%81%E6%AF%8D%E4%B8%9C.mp4", "v": 1, "o": "", "r": "正义之歌-屌你老母西呀屌你老母东"}, {"n": "愛是永含", "u": "song/other/%E7%88%B1%E6%98%AF%E6%B0%B8%E5%90%AB.mp4", "v": 1, "o": "", "r": "爱是永含"}, {"n": "迎春花", "u": "song/other/%E8%BF%8E%E6%98%A5%E8%8A%B1%EF%BC%88%E8%8D%A7%E5%85%89%E7%81%AF%E7%BD%A9%EF%BC%89.mp4", "v": 1, "o": "", "r": "迎春花（荧光灯罩）"}]}];
+
+const TAB_LABEL = {"粵語歌":"粵語","國語歌曲":"國語","與特殊事件有關的歌曲":"時事","賀年歌曲":"賀年","HK Golden Music":"HK Golden","奧特加":"奧特加","李秋霞":"李秋霞","其他":"其他"};
+const LIST_TITLE = {"國語歌曲":"國語歌","與特殊事件有關的歌曲":"時事歌","賀年歌曲":"賀年歌"};
+
+const ALL = [];
+CATS.forEach(c => c.files.forEach(f => ALL.push({
+  id: ALL.length, name: f.n, src: BASE + f.u, video: !!f.v, cat: c.title,
+  orig: f.o || "", raw: f.r || "", lyr: f.l || ""
+})));
+
+const $ = id => document.getElementById(id);
+const media = $("media");
+const PLAY = "M8 5v14l11-7z", PAUSE = "M6 5h4v14H6zM14 5h4v14h-4z";
+
+/* ---------- storage (best effort) ---------- */
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let favs = new Set(store.get("rb-favs", []));
+const saveFavs = () => store.set("rb-favs", [...favs]);
+
+/* ---------- state ---------- */
+let tab = "全部", query = "", view = [];
+let queue = [], qPos = -1, shuffle = false, repeat = false, lyrOn = store.get("rb-lyr", false);
+
+/* ---------- tabs ---------- */
+function tabDefs(){
+  const defs = [{k:"全部", label:"全部", n:ALL.length}];
+  if (favs.size) defs.push({k:"最愛", label:"我的最愛", n:favs.size});
+  CATS.forEach(c => defs.push({k:c.title, label:TAB_LABEL[c.title] || c.title, n:c.files.length}));
+  return defs;
+}
+function renderTabs(){
+  if (tab === "最愛" && !favs.size) tab = "全部";
+  $("tabs").innerHTML = tabDefs().map(d =>
+    `<button class="tab${d.k===tab?" on":""}" data-k="${esc(d.k)}" aria-pressed="${d.k===tab}">${esc(d.label)}<span class="n">${d.n}</span></button>`).join("");
+}
+$("tabs").addEventListener("click", e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  tab = b.dataset.k; renderTabs(); renderList();
+  b.scrollIntoView({inline:"center", block:"nearest", behavior:"smooth"});
+});
+
+/* ---------- list ---------- */
+function esc(t){ return String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function heart(){ return '<svg viewBox="0 0 24 24"><path d="M12 20.5 4.6 13.4A4.7 4.7 0 0 1 12 7.3a4.7 4.7 0 0 1 7.4 6.1z"/></svg>'; }
+function current(){ return qPos >= 0 ? ALL[queue[qPos]] : null; }
+
+function renderList(){
+  const q = query.trim().toLowerCase();
+  view = ALL.filter(s =>
+    (tab === "全部" || (tab === "最愛" ? favs.has(s.id) : s.cat === tab)) &&
+    (!q || s.name.toLowerCase().includes(q) || s.orig.toLowerCase().includes(q)));
+  $("listTitle").textContent = q ? `搜尋「${query.trim()}」` : (tab === "全部" ? "全部歌曲" : tab === "最愛" ? "我的最愛" : (LIST_TITLE[tab] || tab));
+  $("listCount").textContent = `${view.length} 首`;
+  const cur = current();
+  $("list").innerHTML = view.map((s, i) => `
+    <li class="row${cur && cur.id === s.id ? " now" : ""}" data-id="${s.id}">
+      <span class="no">${i + 1}</span>
+      <span class="main">
+        <span class="t">${esc(s.name)}</span>
+        <span class="o">${s.orig ? `原曲 <em>${esc(s.orig)}</em>` : esc(tab === "全部" || q ? (LIST_TITLE[s.cat] || s.cat) : "原曲待補")}</span>
+      </span>
+      <span class="badges">${s.lyr ? '<span class="badge ly">詞</span>' : ""}${s.video ? '<span class="badge mv">MV</span>' : ""}</span>
+      <button class="fav${favs.has(s.id) ? " on" : ""}" data-fav="${s.id}" aria-label="${favs.has(s.id) ? "取消最愛" : "加入最愛"}">${heart()}</button>
+    </li>`).join("");
+  const empty = $("empty");
+  if (view.length) { empty.hidden = true; }
+  else {
+    empty.hidden = false;
+    empty.innerHTML = tab === "最愛" && !q
+      ? "未有最愛歌曲。喺歌名旁邊撳心形就可以收藏。"
+      : `搵唔到「${esc(query.trim())}」。試吓短啲嘅字，或者睇返全部歌曲。<br><button id="resetBtn">睇全部歌曲</button>`;
+  }
+}
+$("list").addEventListener("click", e => {
+  const f = e.target.closest("[data-fav]");
+  if (f) { e.stopPropagation(); toggleFav(+f.dataset.fav); return; }
+  const r = e.target.closest(".row"); if (r) startFrom(+r.dataset.id, view);
+});
+$("empty").addEventListener("click", e => {
+  if (e.target.id === "resetBtn") { query = ""; $("q").value = ""; $("searchBox").classList.remove("has"); tab = "全部"; renderTabs(); renderList(); }
+});
+$("q").addEventListener("input", e => { query = e.target.value; $("searchBox").classList.toggle("has", !!query); renderList(); });
+$("qClear").addEventListener("click", e => { e.preventDefault(); query = ""; $("q").value = ""; $("searchBox").classList.remove("has"); renderList(); $("q").focus(); });
+
+function toggleFav(id){
+  favs.has(id) ? favs.delete(id) : favs.add(id);
+  saveFavs(); renderTabs(); renderList(); syncFavBtn();
+  toast(favs.has(id) ? "已加入最愛" : "已移除最愛");
+}
+
+/* ---------- playback ---------- */
+function shuffled(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startFrom(id, pool){
+  let ids = (pool && pool.length ? pool : ALL).map(s => s.id);
+  if (shuffle) { ids = shuffled(ids.filter(x => x !== id)); ids.unshift(id); }
+  queue = ids; qPos = queue.indexOf(id);
+  if (qPos < 0) { queue.unshift(id); qPos = 0; }
+  load(true);
+}
+function load(autoplay){
+  const s = current(); if (!s) return;
+  media.src = s.src;
+  $("mTitle").textContent = s.name;
+  $("mSub").textContent = s.orig ? `原曲 ${s.orig}` : (LIST_TITLE[s.cat] || s.cat);
+  $("pCat").textContent = LIST_TITLE[s.cat] || s.cat;
+  $("karaB").textContent = s.name;
+  $("pOrig").innerHTML = s.orig ? `改編自 <em>${esc(s.orig)}</em>` : "";
+  $("pDiscLabel").textContent = s.name;
+  setProgress(0); $("tCur").textContent = "0:00"; $("tDur").textContent = "0:00";
+  $("mini").classList.add("show");
+  stage(); fitKara(); syncFavBtn();
+  try { history.replaceState(null, "", "#s=" + encodeURIComponent(s.raw)); } catch (e) {}
+  if ("mediaSession" in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: s.name, artist: "Richard Billyham", album: LIST_TITLE[s.cat] || s.cat });
+  }
+  renderList();
+  if (autoplay) play();
+}
+function play(){ media.play().catch(() => {}); }
+function toggle(){ media.paused ? play() : media.pause(); }
+function step(d){
+  if (!queue.length) return;
+  if (d < 0 && media.currentTime > 4) { media.currentTime = 0; return; }
+  qPos = (qPos + d + queue.length) % queue.length; load(true);
+}
+media.addEventListener("ended", () => { repeat ? (media.currentTime = 0, play()) : step(1); });
+media.addEventListener("play", () => { document.body.classList.add("playing"); setIcons(PAUSE, "暫停"); });
+media.addEventListener("pause", () => { document.body.classList.remove("playing"); setIcons(PLAY, "播放"); });
+let lastErr = 0;
+media.addEventListener("error", () => {
+  if (!current()) return;
+  const chain = Date.now() - lastErr < 8000; lastErr = Date.now();
+  if (chain) { toast("連續載入唔到，請檢查網絡"); return; }
+  toast("呢首載入唔到，轉下一首"); setTimeout(() => step(1), 1200);
+});
+function setIcons(d, label){
+  document.querySelectorAll(".pp").forEach(p => p.setAttribute("d", d));
+  $("mPlay").setAttribute("aria-label", label); $("pPlay").setAttribute("aria-label", label);
+}
+
+/* ---------- progress, karaoke wipe, seek ---------- */
+let dragging = false;
+function fmt(t){ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); }
+function setProgress(p){
+  const pct = (p * 100).toFixed(2) + "%";
+  $("seekF").style.width = pct; $("seekH").style.left = pct; $("mProg").style.width = pct;
+  $("seek").setAttribute("aria-valuenow", Math.round(p * 100));
+}
+media.addEventListener("timeupdate", () => {
+  if (!media.duration || dragging) return;
+  setProgress(media.currentTime / media.duration);
+  $("tCur").textContent = fmt(media.currentTime);
+});
+media.addEventListener("loadedmetadata", () => { $("tDur").textContent = fmt(media.duration); });
+
+function seekFromX(el, x){
+  const r = el.getBoundingClientRect();
+  const p = Math.min(1, Math.max(0, (x - r.left) / r.width));
+  setProgress(p); if (media.duration) $("tCur").textContent = fmt(p * media.duration);
+  return p;
+}
+[["seek", "seek"]].forEach(([hostId, measureId]) => {
+  const host = $(hostId), meas = $(measureId);
+  host.addEventListener("pointerdown", e => {
+    if (!media.duration) return;
+    dragging = true; host.setPointerCapture(e.pointerId); seekFromX(meas, e.clientX);
+  });
+  host.addEventListener("pointermove", e => { if (dragging) seekFromX(meas, e.clientX); });
+  host.addEventListener("pointerup", e => {
+    if (!dragging) return; dragging = false;
+    const p = seekFromX(meas, e.clientX); if (media.duration) media.currentTime = p * media.duration;
+  });
+});
+$("seek").addEventListener("keydown", e => {
+  if (!media.duration) return;
+  if (e.key === "ArrowRight") media.currentTime = Math.min(media.duration, media.currentTime + 5);
+  if (e.key === "ArrowLeft") media.currentTime = Math.max(0, media.currentTime - 5);
+});
+
+function fitKara(){
+  const k = $("kara"), b = $("karaB");
+  let size = 30; k.style.fontSize = size + "px";
+  const max = k.parentElement.clientWidth - 40;
+  while (b.offsetWidth > max && size > 17) { size -= 1; k.style.fontSize = size + "px"; }
+  k.style.whiteSpace = b.offsetWidth > max ? "normal" : "nowrap";
+}
+addEventListener("resize", fitKara);
+
+/* ---------- stage: disc / MV / lyrics ---------- */
+const lyrCache = {};
+async function getLyrics(s){
+  if (s.lyr) return s.lyr;
+  if (s.raw in lyrCache) return lyrCache[s.raw];
+  try {
+    const res = await fetch(BASE + "lyrics/" + encodeURIComponent(s.raw) + ".txt");
+    if (res.ok) {
+      const t = (await res.text()).trim();
+      if (t && !t.includes("（歌詞待補")) return (lyrCache[s.raw] = t);
+    }
+  } catch (e) {}
+  return (lyrCache[s.raw] = "");
+}
+async function renderLyrics(){
+  const s = current(), box = $("lyrics"); if (!s) return;
+  box.innerHTML = '<div class="none">載入緊歌詞…</div>';
+  const t = await getLyrics(s);
+  if (current() !== s) return;
+  box.innerHTML = t ? esc(t) : '<div class="none">呢首歌未有歌詞<small>將歌詞放入 lyrics 資料夾就會自動顯示</small></div>';
+  box.scrollTop = 0;
+}
+function stage(){
+  const s = current(); if (!s) return;
+  $("stage").classList.toggle("show-lyrics", lyrOn);
+  media.style.display = !lyrOn && s.video ? "block" : "none";
+  $("pDisc").style.display = !lyrOn && !s.video ? "block" : "none";
+  $("lyrBtn").classList.toggle("on", lyrOn); $("lyrBtn").setAttribute("aria-pressed", lyrOn);
+  if (lyrOn) renderLyrics();
+}
+$("lyrBtn").addEventListener("click", () => { lyrOn = !lyrOn; store.set("rb-lyr", lyrOn); stage(); });
+
+/* ---------- favourites & share in player ---------- */
+function syncFavBtn(){
+  const s = current(); if (!s) return;
+  const on = favs.has(s.id);
+  $("pFav").classList.toggle("on", on);
+  $("pFav").querySelector("span").textContent = on ? "已加入最愛" : "加入最愛";
+}
+$("pFav").addEventListener("click", () => { const s = current(); if (s) toggleFav(s.id); });
+$("pShare").addEventListener("click", async () => {
+  const s = current(); if (!s) return;
+  const url = location.href.split("#")[0] + "#s=" + encodeURIComponent(s.raw);
+  const text = `Richard Billyham《${s.name}》`;
+  if (navigator.share) { try { await navigator.share({ title: text, url }); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(url); toast("已複製歌曲連結"); }
+  catch (e) { toast("複製唔到，請手動複製網址"); }
+});
+
+/* ---------- player sheet open / close / swipe ---------- */
+const player = $("player");
+function openPlayer(){ player.classList.add("open"); player.setAttribute("aria-hidden", "false"); fitKara(); }
+function closePlayer(){ player.classList.remove("open"); player.setAttribute("aria-hidden", "true"); player.style.transform = ""; }
+$("mini").addEventListener("click", e => {
+  const b = e.target.closest("[role=button]");
+  if (b) { e.stopPropagation(); ({ mPlay: toggle, mPrev: () => step(-1), mNext: () => step(1) })[b.id](); return; }
+  openPlayer();
+});
+$("pClose").addEventListener("click", closePlayer);
+$("pPlay").addEventListener("click", toggle);
+$("pPrev").addEventListener("click", () => step(-1));
+$("pNext").addEventListener("click", () => step(1));
+$("shufBtn").addEventListener("click", () => {
+  shuffle = !shuffle;
+  $("shufBtn").classList.toggle("on", shuffle); $("shufBtn").setAttribute("aria-pressed", shuffle);
+  const s = current(); if (s) { const rest = queue.filter(x => x !== s.id); queue = [s.id, ...(shuffle ? shuffled(rest) : rest.sort((a, b) => a - b))]; qPos = 0; }
+  toast(shuffle ? "隨機播放：開" : "隨機播放：關");
+});
+$("repBtn").addEventListener("click", () => {
+  repeat = !repeat;
+  $("repBtn").classList.toggle("on", repeat); $("repBtn").setAttribute("aria-pressed", repeat);
+  toast(repeat ? "單曲重播：開" : "單曲重播：關");
+});
+let sy = null, dy = 0;
+[$("grab"), document.querySelector(".p-top")].forEach(h => {
+  h.addEventListener("touchstart", e => { sy = e.touches[0].clientY; dy = 0; player.classList.add("dragging"); }, { passive: true });
+  h.addEventListener("touchmove", e => {
+    if (sy === null) return; dy = Math.max(0, e.touches[0].clientY - sy);
+    player.style.transform = innerWidth >= 640 ? `translate(-50%,${dy}px)` : `translateY(${dy}px)`;
+  }, { passive: true });
+  h.addEventListener("touchend", () => {
+    player.classList.remove("dragging"); player.style.transform = "";
+    if (dy > 110) closePlayer(); sy = null;
+  });
+});
+addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  if (e.key === "Escape" && player.classList.contains("open")) closePlayer();
+  if (e.key === " " && current()) { e.preventDefault(); toggle(); }
+});
+
+/* ---------- hero actions ---------- */
+$("shuffleAll").addEventListener("click", () => {
+  shuffle = true; $("shufBtn").classList.add("on"); $("shufBtn").setAttribute("aria-pressed", true);
+  const pick = ALL[Math.floor(Math.random() * ALL.length)];
+  startFrom(pick.id, ALL); openPlayer();
+});
+const today = ALL[Math.floor(Date.now() / 86400000) % ALL.length];
+$("todayName").textContent = `《${today.name}》`;
+$("todayBtn").addEventListener("click", () => { startFrom(today.id, ALL); openPlayer(); });
+
+/* ---------- toast ---------- */
+let tt;
+function toast(msg){ const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1800); }
+
+/* ---------- lock screen controls ---------- */
+if ("mediaSession" in navigator) {
+  const ms = navigator.mediaSession;
+  ms.setActionHandler("play", play); ms.setActionHandler("pause", () => media.pause());
+  ms.setActionHandler("previoustrack", () => step(-1)); ms.setActionHandler("nexttrack", () => step(1));
+}
+
+
+/* ---------- password gate ---------- */
+function sha256(str){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const b=new TextEncoder().encode(str),l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=0x80;
+  const dv=new DataView(m.buffer);dv.setUint32(n-4,l*8);
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const w=new Uint32Array(64);
+  const r=(x,y)=>(x>>>y)|(x<<(32-y));
+  for(let o=0;o<n;o+=64){
+    for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0;}
+    let [a,bb,c,d,e,f,g,hh]=h;
+    for(let i=0;i<64;i++){const t1=(hh+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&c)^(bb&c)))|0;hh=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0;}
+    h=h.map((v,i)=>(v+[a,bb,c,d,e,f,g,hh][i])|0);
+  }
+  return h.map(v=>(v>>>0).toString(16).padStart(8,"0")).join("");
+}
+const PASS_HASH = "e5c645c9d2fdb2339c9a55a7cbb984728a2d0260c44639cd8e90f9ea5a53f880";
+$("gateForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("gatePw").value.trim();
+  if (sha256("rb-archive:" + v) === PASS_HASH) {
+    try { localStorage.setItem("rb-pass", PASS_HASH.slice(0, 8)); } catch (er) {}
+    document.documentElement.classList.remove("locked");
+    fitKara();
+  } else {
+    $("gateErr").textContent = "密碼唔啱，再試一次";
+    $("gatePw").value = ""; $("gatePw").focus();
+    const g = $("gate"); g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake");
+  }
+});
+
+/* ---------- boot: deep link #s=原檔名 ---------- */
+renderTabs(); renderList();
+const m = location.hash.match(/^#s=(.+)$/);
+if (m) {
+  const raw = decodeURIComponent(m[1]);
+  const s = ALL.find(x => x.raw === raw);
+  if (s) { queue = ALL.map(x => x.id); qPos = s.id; load(false); }
+}
+</script>
 </body>
 </html>
