@@ -314,7 +314,7 @@ if(!ok)document.documentElement.classList.add("locked");})();
 </div>
 
 <section class="hero">
-  <button class="acct-btn" id="acctBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="acctLabel">登入・排行榜</span></button>
+  <button class="acct-btn" id="acctBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span id="acctLabel">登入・咸歌王榜</span></button>
   <div class="disc" aria-hidden="true">
     <div class="label">
       <span class="l3">翻版自用</span>
@@ -393,7 +393,7 @@ if(!ok)document.documentElement.classList.add("locked");})();
 
 <div id="acct" role="dialog" aria-modal="true" aria-labelledby="acctTitle">
   <div class="sheet">
-    <div class="sheet-head"><h3 id="acctTitle">聽歌排行榜</h3><button class="x" id="acctClose" aria-label="關閉">×</button></div>
+    <div class="sheet-head"><h3 id="acctTitle">咸歌王排行榜</h3><button class="x" id="acctClose" aria-label="關閉">×</button></div>
     <div id="acctAuth">
       <div class="seg"><button id="tabIn" class="on">登入</button><button id="tabUp">註冊</button></div>
       <form id="authForm" autocomplete="on">
@@ -839,7 +839,7 @@ async function ensureProfile(user){
 }
 async function onSession(session){
   if (!session) {
-    me = null; myTotal = 0; $("acctLabel").textContent = "登入・排行榜";
+    me = null; myTotal = 0; $("acctLabel").textContent = "登入・咸歌王榜";
     $("acctAuth").hidden = false; $("acctBoard").hidden = true; return;
   }
   const prof = await ensureProfile(session.user);
@@ -854,7 +854,7 @@ async function loadBoard(){
   if (error) { $("board").innerHTML = '<li class="board-empty">載入唔到排行榜，請稍後再試</li>'; return; }
   $("board").innerHTML = data.length ? data.map((r, i) =>
     `<li class="${me && r.id === me.id ? "me" : ""}"><span class="rk">${i + 1}</span><span class="who">${esc(r.nickname)}</span><span class="hrs">${fmtListen(r.total_seconds)}</span></li>`).join("")
-    : '<li class="board-empty">未有人上榜，聽首歌做第一名</li>';
+    : '<li class="board-empty">未有人上榜，聽首歌做第一代咸歌王</li>';
 }
 // count real listening time: only while playing and logged in
 media.addEventListener("timeupdate", () => {
