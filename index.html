@@ -394,13 +394,12 @@ if(!ok)document.documentElement.classList.add("locked");})();
     <div id="acctAuth">
       <div class="seg"><button id="tabIn" class="on">登入</button><button id="tabUp">註冊</button></div>
       <form id="authForm" autocomplete="on">
-        <label class="fld" id="nickFld" hidden><span>暱稱（排行榜上顯示，2 至 16 個字）</span><input id="fNick" maxlength="16" autocomplete="nickname"></label>
-        <label class="fld"><span>Email</span><input id="fEmail" type="email" autocomplete="email" required></label>
+        <label class="fld"><span id="nickLbl">暱稱</span><input id="fNick" maxlength="16" autocomplete="username" required></label>
         <label class="fld"><span>密碼（最少 6 個字）</span><input id="fPass" type="password" minlength="6" autocomplete="current-password" required></label>
         <button class="primary" id="authGo" type="submit">登入</button>
         <div class="form-msg" id="authMsg" role="alert"></div>
       </form>
-      <p class="note">登入之後，你播歌嘅時間會計入排行榜。排行榜只顯示暱稱同收聽時數，Email 唔會公開。唔登入都可以照聽歌。</p>
+      <p class="note">登入之後，你播歌嘅時間會計入排行榜，排行榜只顯示暱稱同收聽時數。唔登入都可以照聽歌。請記住你嘅密碼：冇 Email，所以忘記咗就無法重設。</p>
     </div>
     <div id="acctBoard" hidden>
       <div class="me-card"><span class="nm" id="meNick"></span><span class="tm">我的收聽時間<b id="meTime">0 分鐘</b></span></div>
@@ -778,7 +777,7 @@ function fmtListen(s){
 function setMode(up){
   signUpMode = up;
   $("tabIn").classList.toggle("on", !up); $("tabUp").classList.toggle("on", up);
-  $("nickFld").hidden = !up; $("authGo").textContent = up ? "註冊並登入" : "登入";
+  $("nickLbl").textContent = up ? "暱稱（排行榜上顯示，2 至 16 個字）" : "暱稱"; $("authGo").textContent = up ? "註冊並登入" : "登入";
   $("fPass").autocomplete = up ? "new-password" : "current-password";
   $("authMsg").textContent = "";
 }
@@ -791,19 +790,21 @@ $("acctClose").addEventListener("click", closeAcct);
 $("acct").addEventListener("click", e => { if (e.target.id === "acct") closeAcct(); });
 function errText(e){
   const m = (e && e.message || "").toLowerCase();
-  if (m.includes("invalid login")) return "Email 或密碼唔啱";
-  if (m.includes("already registered") || m.includes("already been registered")) return "呢個 Email 已經註冊咗，請直接登入";
+  if (m.includes("invalid login")) return "暱稱或密碼唔啱";
+  if (m.includes("already registered") || m.includes("already been registered")) return "呢個暱稱已經有人用，換一個試吓";
   if (m.includes("duplicate") || m.includes("profiles_nickname_key")) return "呢個暱稱已經有人用，換一個試吓";
   if (m.includes("password")) return "密碼最少要 6 個字";
   if (m.includes("rate limit")) return "太多人同時註冊，請等一陣再試";
-  if (m.includes("email not confirmed")) return "請先去 Email 撳確認連結再登入";
+  if (m.includes("email not confirmed")) return "帳號未啟用：網站管理員需要喺 Supabase 關閉 Confirm email";
+  if (m.includes("email") && m.includes("invalid")) return "註冊唔到，請換個暱稱再試";
   return "做唔到：" + (e && e.message || "請檢查網絡");
 }
 $("authForm").addEventListener("submit", async e => {
   e.preventDefault();
   if (!sb) { $("authMsg").textContent = "連唔到排行榜服務，請檢查網絡"; return; }
-  const email = $("fEmail").value.trim(), pass = $("fPass").value, nick = $("fNick").value.trim();
-  if (signUpMode && (nick.length < 2 || nick.length > 16)) { $("authMsg").textContent = "暱稱要 2 至 16 個字"; return; }
+  const pass = $("fPass").value, nick = $("fNick").value.trim();
+  if (nick.length < 2 || nick.length > 16) { $("authMsg").textContent = "暱稱要 2 至 16 個字"; return; }
+  const email = "u" + sha256("rb-user:" + nick.toLowerCase()).slice(0, 32) + "@example.com";
   $("authGo").disabled = true; $("authMsg").className = "form-msg"; $("authMsg").textContent = "處理緊…";
   try {
     if (signUpMode) {
@@ -811,7 +812,7 @@ $("authForm").addEventListener("submit", async e => {
       if (taken) throw { message: "duplicate" };
       const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { nickname: nick } } });
       if (error) throw error;
-      if (!data.session) { $("authMsg").className = "form-msg ok"; $("authMsg").textContent = "已註冊。請去 Email 撳確認連結，之後返嚟登入。"; return; }
+      if (!data.session) { $("authMsg").className = "form-msg ok"; $("authMsg").textContent = "註冊未完成：網站管理員需要喺 Supabase 關閉 Confirm email。"; return; }
     } else {
       const { error } = await sb.auth.signInWithPassword({ email, password: pass });
       if (error) throw error;
