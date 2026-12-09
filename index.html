@@ -56,6 +56,7 @@ body.playing .disc{animation-play-state:running;}
 .title-block h1{font-family:var(--hand);font-weight:700;color:var(--ink);font-size:clamp(38px,12.5vw,58px);
   line-height:1.02;letter-spacing:-.01em;}
 .title-block p{margin-top:12px;font-size:14px;color:var(--mute);max-width:15em;line-height:1.6;}
+.title-block .tribute{margin-top:10px;font-family:var(--hand);font-weight:700;font-size:17px;color:var(--ink);transform:rotate(-2deg);transform-origin:left center;}
 
 .hero-actions{position:absolute;left:20px;bottom:22px;right:20px;z-index:2;display:flex;flex-direction:column;gap:10px;align-items:flex-start;}
 .btn-shuffle{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;
@@ -272,6 +273,7 @@ if(!ok)document.documentElement.classList.add("locked");})();
   <div class="title-block">
     <h1>Richard<br>Billyham</h1>
     <p>WinMX 年代傳落嚟嘅不文改編歌，146 首全部喺度。</p>
+    <p class="tribute">向加拿大許友人致敬</p>
   </div>
   <div class="hero-actions">
     <button class="btn-shuffle" id="shuffleAll">
