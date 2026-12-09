@@ -173,8 +173,11 @@ body.playing .p-disc{animation-play-state:running;}
 .lyrics .none{padding-top:30%;color:rgba(255,255,255,.7);font-size:15px;line-height:1.8;text-shadow:none;}
 .lyrics .none small{display:block;font-size:13px;color:rgba(255,255,255,.5);margin-top:6px;}
 .stage.show-lyrics .lyrics{display:block;}
-.lyrics .ln{opacity:.5;cursor:pointer;transition:opacity .25s,color .25s;padding:0 4px;}
-.lyrics .ln.cur{opacity:1;color:var(--sung);font-weight:900;-webkit-text-stroke:.4px #fff;}
+.lyrics .ln{opacity:.42;cursor:pointer;font-size:16px;line-height:1.9;padding:3px 6px;transition:opacity .3s,font-size .3s,color .3s;}
+.lyrics .ln.next{opacity:.85;font-size:19px;}
+.lyrics .ln.cur{opacity:1;color:#fff;font-size:25px;font-weight:900;line-height:1.5;padding:8px 6px;
+  text-shadow:0 0 14px rgba(255,45,120,.85),0 0 3px rgba(255,45,120,.9),0 2px 4px rgba(0,0,0,.6);}
+@media (prefers-reduced-motion:reduce){.lyrics .ln{transition:none;}}
 .p-extra button[hidden]{display:none;}
 .p-extra #mvBtn.on{color:#fff;}
 .stage.show-lyrics video,.stage.show-lyrics .p-disc{display:none !important;}
@@ -677,10 +680,11 @@ function syncLyric(force){
   for (let k = 0; k < timed.length; k++) { if (timed[k].t <= now) i = k; else break; }
   if (i === curLine && !force) return;
   const box = $("lyrics");
-  box.querySelectorAll(".ln.cur").forEach(e => e.classList.remove("cur"));
-  curLine = i; if (i < 0) return;
+  box.querySelectorAll(".ln.cur,.ln.next").forEach(e => e.classList.remove("cur", "next"));
+  curLine = i; if (i < 0) { const f = box.querySelector('.ln[data-i="0"]'); if (f) f.classList.add("next"); return; }
   const el = box.querySelector(`.ln[data-i="${i}"]`); if (!el) return;
   el.classList.add("cur");
+  const nx = box.querySelector(`.ln[data-i="${i + 1}"]`); if (nx) nx.classList.add("next");
   if (Date.now() - userScroll > 3000) box.scrollTo({ top: el.offsetTop - box.clientHeight / 2 + el.offsetHeight / 2, behavior: force ? "auto" : "smooth" });
 }
 $("lyrics").addEventListener("click", e => {
